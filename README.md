@@ -2,7 +2,7 @@
 
 LAIN is a planned turn-based console RPG written in C11. Its original story explores digital identity, memory, isolation, and the boundary between the physical world and the Wired.
 
-The current Phase 1 program is only a Windows keyboard-input smoke test. Gameplay and WASD movement are planned for later phases.
+The current program has a main menu, a placeholder exploration screen, and a Windows keyboard-input abstraction. It does not yet include maps or gameplay systems.
 
 ## Requirements
 
@@ -22,16 +22,25 @@ mingw32-make clean all
 
 The Makefile explicitly selects the Windows input implementation and builds `lain.exe` with C11 and the `-Wall`, `-Wextra`, and `-Wpedantic` warnings enabled.
 
+To run the Phase 2 input and game-loop checks:
+
+```powershell
+mingw32-make test
+```
+
 ## Run
 
 ```powershell
 .\lain.exe
 ```
 
-The Phase 1 program asks for one key press to verify that keyboard input works, then exits. It is not a game loop.
+## Controls
 
-## Planned Controls
+- **1** — start a new game from the main menu
+- **W**, **A**, **S**, **D** — move the placeholder position
+- **M** — return to the main menu
+- **Q** — exit
 
-- **W**, **A**, **S**, **D** — move through the world
+Unrecognized keys display a message with the valid commands for the current screen.
 
-These controls are planned for a later gameplay phase and are not implemented by the current input check.
+Movement only updates placeholder coordinates. There is no map or gameplay logic yet.

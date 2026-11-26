@@ -1,6 +1,6 @@
 # LAIN — FRAGMENTED REALITY: Development Tasks
 
-Phase 1 is complete after a verified clean Windows build. All later phases remain **Not started**. No gameplay has been implemented.
+Phases 1 and 2 are complete after verified Windows builds and automated tests. All later phases remain **Not started**. No gameplay systems have been implemented.
 
 ## Status Legend
 
@@ -23,15 +23,16 @@ Phase 1 is complete after a verified clean Windows build. All later phases remai
 
 ## Phase 2 — Shared State, Input, UI, and Game Loop
 
-**Status: Not started**
+**Status: Done**
 
-- [ ] Define shared enums and bounded data structures in `game_types.h`.
-- [ ] Define separate interfaces for input, UI, game orchestration, and game systems.
-- [ ] Implement the blocking WASD input interface and Windows terminal behavior.
-- [ ] Implement a text-only UI that displays state and menus without changing game state.
-- [ ] Implement the main loop and route player actions to the appropriate game functions.
+- [x] Define shared enums and bounded data structures in `game_types.h`.
+- [x] Define separate interfaces for input, UI, and game orchestration; keep future gameplay systems outside them.
+- [x] Implement blocking Windows keyboard input and translate supported keys to input actions.
+- [x] Implement a text-only UI that displays state and menus without changing game state.
+- [x] Implement the main loop, menu, placeholder movement, command validation, and orderly exit.
+- [x] Add automated tests for key translation and the menu/game-loop action sequence.
 
-**Completion check:** The program displays a menu, accepts commands, validates menu choices, and exits cleanly. UI functions only display data and collect/display menu choices; game-state changes occur through game logic.
+**Completion check:** Passed. The Windows build and automated tests succeed. Tests cover menu validation, starting a game, all four placeholder movement actions, invalid input, returning to the menu, and exiting. UI only displays state and choices; input translates keys; game orchestration validates actions and changes state.
 
 ## Phase 3 — Grid Map and Exploration
 

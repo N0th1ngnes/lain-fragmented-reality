@@ -1,0 +1,11 @@
+#ifndef LAIN_GAME_H
+#define LAIN_GAME_H
+
+#include <stdbool.h>
+
+#include "game_types.h"
+
+bool game_init(GameState *game);
+bool game_run(GameState *game);
+
+#endif
