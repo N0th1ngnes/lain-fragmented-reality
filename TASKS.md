@@ -1,0 +1,112 @@
+# LAIN — FRAGMENTED REALITY: Development Tasks
+
+All tasks are **Not started**. No gameplay or source code has been implemented.
+
+## Status Legend
+
+- **Not started** — work has not begun.
+- **In progress** — work is underway.
+- **Done** — implementation and the stated checks are complete.
+- **Blocked** — work cannot proceed; record the reason.
+
+## Phase 1 — Project Scaffold and Windows Build
+
+**Status: Not started**
+
+- [ ] Create the approved `include/`, `src/`, `tests/`, `docs/`, and `saves/` structure.
+- [ ] Add a Makefile with an explicit Windows platform selection and C11 warning flags.
+- [ ] Add the Windows input implementation and verify the project builds with MinGW-w64 GCC 15.2.0.
+- [ ] Add an English README with build, run, and control instructions.
+
+**Completion check:** A clean Windows build succeeds with the documented MinGW-w64 command and no third-party dependencies.
+
+## Phase 2 — Shared State, Input, UI, and Game Loop
+
+**Status: Not started**
+
+- [ ] Define shared enums and bounded data structures in `game_types.h`.
+- [ ] Define separate interfaces for input, UI, game orchestration, and game systems.
+- [ ] Implement the blocking WASD input interface and Windows terminal behavior.
+- [ ] Implement a text-only UI that displays state and menus without changing game state.
+- [ ] Implement the main loop and route player actions to the appropriate game functions.
+
+**Completion check:** The program displays a menu, accepts commands, validates menu choices, and exits cleanly. UI functions only display data and collect/display menu choices; game-state changes occur through game logic.
+
+## Phase 3 — Grid Map and Exploration
+
+**Status: Not started**
+
+- [ ] Add at least one grid map of 10x10 or larger and define distinct zones.
+- [ ] Implement bounded movement, wall checks, map display, and interaction points.
+- [ ] Connect exploration events to the game coordinator.
+
+**Completion check:** Movement, boundaries, blocked tiles, zone transitions, and interactions behave as specified and pass focused tests.
+
+## Phase 4 — Inventory, Items, and Equipment
+
+**Status: Not started**
+
+- [ ] Add stable item IDs, a static item catalog, item categories, and bounded inventory storage.
+- [ ] Implement item collection, use, equip, unequip, buying, and selling.
+- [ ] Provide at least five practical items per category where scope permits.
+- [ ] Validate inventory capacity, item IDs, quantities, and currency changes.
+
+**Completion check:** Item operations and invalid or full-inventory cases pass focused tests.
+
+## Phase 5 — Turn-Based Combat, Abilities, and Leveling
+
+**Status: Not started**
+
+- [ ] Add enemy IDs, definitions, encounter state, and several enemy types.
+- [ ] Implement attack, defense, abilities, item use, escape, victory, and defeat.
+- [ ] Add Signal Pulse, Firewall, Data Recovery, Glitch, and Reality Distortion.
+- [ ] Implement experience and at least five levels with stat progression.
+- [ ] Add the cybernetic final boss encounter.
+
+**Completion check:** Combat actions, damage bounds, turn order, item use, escape, rewards, and level progression pass focused tests.
+
+## Phase 6 — Dialogue, Quests, Glitch, and Narrative
+
+**Status: Not started**
+
+- [ ] Add dialogue choices and explicit story flags.
+- [ ] Implement at least three quests with trackable states, progress, and rewards.
+- [ ] Implement the 0–100 instability value with clamping and documented threshold effects.
+- [ ] Connect events, dialogue, encounters, and quest progress through game logic.
+- [ ] Write an original story culminating in the planned ending.
+
+**Completion check:** Dialogue choices update only their intended flags; quest progression and instability effects are repeatable and testable.
+
+## Phase 7 — Versioned Text Save and Load
+
+**Status: Not started**
+
+- [ ] Define and document the versioned, readable save format.
+- [ ] Implement `save_data_capture` to build a temporary `SaveData` snapshot from `GameState`.
+- [ ] Implement strict parsing and validation into a temporary candidate, then `save_data_apply` to restore validated persistent state.
+- [ ] Reject duplicate or missing required keys, unknown IDs, out-of-range values, unsupported versions, and overlong or malformed lines.
+- [ ] Write to a temporary file and replace the previous save only after a complete successful write and close.
+- [ ] Add tests for round trips, missing/corrupt files, invalid records, and write failures.
+
+**Completion check:** Valid data round-trips; invalid data never partially changes the active game; a failed write preserves the previous valid save.
+
+## Phase 8 — Integration, Documentation, and Linux Verification
+
+**Status: Not started**
+
+- [ ] Run the documented Windows build and all focused tests with MinGW-w64 GCC.
+- [ ] Review error reporting, input restoration, and save/load behavior.
+- [ ] Check that README and technical documentation are written in English.
+- [ ] Build and test with GCC in a separate Linux environment.
+
+**Completion check:** Windows checks pass first; Linux GCC is verified separately without adding external dependencies.
+
+## Optional Phase 9 — Echo Save
+
+**Status: Not started — deferred until normal Save/Load is reliable**
+
+- [ ] Specify a separate versioned file containing only intentional persistent story flags.
+- [ ] Implement bounded, validated reads and writes independent of the main save.
+- [ ] Add tests showing Echo Save failures do not corrupt or block normal saves.
+
+**Completion check:** Echo state is deterministic, isolated from the main save, and covered by focused tests.
