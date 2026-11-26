@@ -1,0 +1,15 @@
+# we don't wanna include anything what can be made again after new launch
+
+# Compiled executable
+*.exe
+
+# Object files
+*.o
+*.obj
+
+# Debug files
+*.pdb
+*.ilk
+
+# VS Code local settings
+.vscode/

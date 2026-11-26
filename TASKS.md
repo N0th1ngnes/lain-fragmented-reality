@@ -1,6 +1,6 @@
 # LAIN — FRAGMENTED REALITY: Development Tasks
 
-All tasks are **Not started**. No gameplay or source code has been implemented.
+Phase 1 is complete after a verified clean Windows build. All later phases remain **Not started**. No gameplay has been implemented.
 
 ## Status Legend
 
@@ -11,14 +11,15 @@ All tasks are **Not started**. No gameplay or source code has been implemented.
 
 ## Phase 1 — Project Scaffold and Windows Build
 
-**Status: Not started**
+**Status: Done**
 
-- [ ] Create the approved `include/`, `src/`, `tests/`, `docs/`, and `saves/` structure.
-- [ ] Add a Makefile with an explicit Windows platform selection and C11 warning flags.
-- [ ] Add the Windows input implementation and verify the project builds with MinGW-w64 GCC 15.2.0.
-- [ ] Add an English README with build, run, and control instructions.
+- [x] Create the approved `include/`, `src/`, `tests/`, `docs/`, and `saves/` structure.
+- [x] Add a Makefile with an explicit Windows platform selection and C11 warning flags.
+- [x] Add the Windows input implementation and verify the project builds with MinGW-w64 GCC 15.2.0.
+- [x] Add an English README with build, run, and control instructions.
+- [x] Add a minimal `main.c` to compile and exercise the input interface without gameplay.
 
-**Completion check:** A clean Windows build succeeds with the documented MinGW-w64 command and no third-party dependencies.
+**Completion check:** Passed. `mingw32-make clean all` succeeds with MinGW-w64 GCC 15.2.0, C11 warnings enabled, and no third-party dependencies. The `clean` target removes the executable before rebuilding.
 
 ## Phase 2 — Shared State, Input, UI, and Game Loop
 
