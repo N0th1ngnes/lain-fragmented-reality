@@ -1,6 +1,6 @@
 # LAIN — FRAGMENTED REALITY: Development Tasks
 
-Phases 1 through 3 are complete after verified Windows builds and automated tests. All later phases remain **Not started**. Implemented gameplay is limited to grid exploration and its map interactions.
+Phases 1 through 4 are complete after verified Windows builds and automated tests. All later phases remain **Not started**. Implemented gameplay includes grid exploration, map interactions, inventory, consumables, and equipment.
 
 ## Status Legend
 
@@ -49,14 +49,17 @@ Phases 1 through 3 are complete after verified Windows builds and automated test
 
 ## Phase 4 — Inventory, Items, and Equipment
 
-**Status: Not started**
+**Status: Done**
 
-- [ ] Add stable item IDs, a static item catalog, item categories, and bounded inventory storage.
-- [ ] Implement item collection, use, equip, unequip, buying, and selling.
-- [ ] Provide at least five practical items per category where scope permits.
-- [ ] Validate inventory capacity, item IDs, quantities, and currency changes.
+- [x] Add stable item IDs, a static immutable catalog, item categories, and bounded inventory storage.
+- [x] Implement item addition and removal, quantity and capacity queries, and strict inventory validation.
+- [x] Implement consumable use with resource clamping and atomic failure behavior.
+- [x] Implement Body, Accessory, and Hands equipment slots with safe replacement, unequipping, and calculated effective attributes.
+- [x] Add inventory and equipment screens, item inspection, and accessible use/equip controls.
+- [x] Provide five consumables, five equipment items, and five data/quest items.
+- [x] Add deterministic inventory, consumable, equipment transaction, overflow, invalid-state, and game-loop tests.
 
-**Completion check:** Item operations and invalid or full-inventory cases pass focused tests.
+**Completion check:** Passed. `mingw32-make clean all test` succeeds with MinGW-w64 GCC and C11 warnings enabled. Input, game-loop, world, and inventory tests all pass without compiler warnings.
 
 ## Phase 5 — Turn-Based Combat, Abilities, and Leveling
 

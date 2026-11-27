@@ -4,6 +4,7 @@
 
 #include "game.h"
 #include "input.h"
+#include "inventory.h"
 #include "ui.h"
 
 static const InputAction test_actions[] = {
@@ -14,6 +15,21 @@ static const InputAction test_actions[] = {
     INPUT_ACTION_MOVE_DOWN,
     INPUT_ACTION_MOVE_RIGHT,
     INPUT_ACTION_INVALID,
+    INPUT_ACTION_OPEN_INVENTORY,
+    INPUT_ACTION_INSPECT_ITEM,
+    INPUT_ACTION_INSPECT_ITEM,
+    INPUT_ACTION_USE_ITEM,
+    INPUT_ACTION_NEXT_SELECTION,
+    INPUT_ACTION_USE_ITEM,
+    INPUT_ACTION_NEXT_SELECTION,
+    INPUT_ACTION_EQUIP_ITEM,
+    INPUT_ACTION_OPEN_EQUIPMENT,
+    INPUT_ACTION_INSPECT_ITEM,
+    INPUT_ACTION_NEXT_SELECTION,
+    INPUT_ACTION_PREVIOUS_SELECTION,
+    INPUT_ACTION_UNEQUIP_ITEM,
+    INPUT_ACTION_OPEN_INVENTORY,
+    INPUT_ACTION_RETURN_TO_MENU,
     INPUT_ACTION_INTERACT,
     INPUT_ACTION_RETURN_TO_MENU,
     INPUT_ACTION_INVALID,
@@ -60,12 +76,85 @@ InputAction get_input(void)
         assert(tested_game->mode == GAME_MODE_EXPLORATION);
         assert(tested_game->world.position.x == 2);
         assert(tested_game->world.position.y == 2);
+        assert(tested_game->player.current_hp == 65);
+        assert(tested_game->player.current_energy == 20);
+        assert(tested_game->inventory.slot_count == 4);
         break;
     case 8:
-        assert(tested_game->mode == GAME_MODE_EXPLORATION);
+        assert(tested_game->mode == GAME_MODE_INVENTORY);
+        assert(tested_game->inventory.slot_count == 4);
+        assert(tested_game->player.current_hp == 65);
+        assert(tested_game->world.position.x == 2);
+        assert(tested_game->world.position.y == 2);
+        tested_game->inventory.slot_count = INVENTORY_SLOT_CAPACITY + 1;
         break;
     case 9:
+        assert(tested_game->mode == GAME_MODE_INVENTORY);
+        assert(tested_game->inventory.slot_count ==
+               INVENTORY_SLOT_CAPACITY + 1);
+        tested_game->inventory.slot_count = 4;
+        break;
     case 10:
+        assert(tested_game->mode == GAME_MODE_INVENTORY);
+        assert(tested_game->inventory.slot_count == 4);
+        assert(tested_game->player.current_hp == 65);
+        break;
+    case 11:
+        assert(tested_game->mode == GAME_MODE_INVENTORY);
+        assert(tested_game->player.current_hp == 90);
+        assert(tested_game->inventory.slots[0].item_id ==
+               ITEM_SMALL_MEDICAL_PACK);
+        assert(tested_game->inventory.slots[0].quantity == 1);
+        break;
+    case 12:
+        assert(tested_game->mode == GAME_MODE_INVENTORY);
+        assert(tested_game->player.current_energy == 20);
+        break;
+    case 13:
+        assert(tested_game->mode == GAME_MODE_INVENTORY);
+        assert(tested_game->player.current_energy == 50);
+        assert(tested_game->inventory.slot_count == 3);
+        assert(tested_game->inventory.slots[1].item_id ==
+               ITEM_PROTECTIVE_JACKET);
+        break;
+    case 14:
+        assert(tested_game->mode == GAME_MODE_INVENTORY);
+        assert(tested_game->inventory.slots[1].item_id ==
+               ITEM_PROTECTIVE_JACKET);
+        break;
+    case 15:
+        assert(tested_game->mode == GAME_MODE_INVENTORY);
+        assert(tested_game->equipment.item_ids[EQUIPMENT_SLOT_BODY] ==
+               ITEM_PROTECTIVE_JACKET);
+        assert(tested_game->player.base_attributes.max_hp == 100);
+        assert(tested_game->player.current_hp == 90);
+        break;
+    case 16:
+    case 17:
+    case 18:
+    case 19:
+        assert(tested_game->mode == GAME_MODE_EQUIPMENT);
+        assert(tested_game->equipment.item_ids[EQUIPMENT_SLOT_BODY] ==
+               ITEM_PROTECTIVE_JACKET);
+        break;
+    case 20:
+        assert(tested_game->mode == GAME_MODE_EQUIPMENT);
+        assert(tested_game->equipment.item_ids[EQUIPMENT_SLOT_BODY] ==
+               ITEM_NONE);
+        assert(inventory_has_item(&tested_game->inventory,
+                                  ITEM_PROTECTIVE_JACKET));
+        break;
+    case 21:
+        assert(tested_game->mode == GAME_MODE_INVENTORY);
+        break;
+    case 22:
+    case 23:
+        assert(tested_game->mode == GAME_MODE_EXPLORATION);
+        assert(tested_game->world.position.x == 2);
+        assert(tested_game->world.position.y == 2);
+        break;
+    case 24:
+    case 25:
         assert(tested_game->mode == GAME_MODE_MAIN_MENU);
         break;
     default:
@@ -103,6 +192,11 @@ int main(void)
     assert(game.world.current_map == MAP_RESIDENTIAL_DISTRICT);
     assert(game.world.position.x == 2);
     assert(game.world.position.y == 2);
+    assert(game.player.current_hp == 90);
+    assert(game.player.current_energy == 50);
+    assert(game.equipment.item_ids[EQUIPMENT_SLOT_BODY] == ITEM_NONE);
+    assert(inventory_has_item(&game.inventory, ITEM_SMALL_MEDICAL_PACK));
+    assert(inventory_has_item(&game.inventory, ITEM_PROTECTIVE_JACKET));
 
     puts("Game loop tests passed.");
     return EXIT_SUCCESS;

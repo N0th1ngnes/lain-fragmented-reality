@@ -2,8 +2,11 @@
 #define LAIN_GAME_TYPES_H
 
 #include <stdbool.h>
+#include <stddef.h>
 
 #define PLAYER_NAME_CAPACITY 32
+#define INVENTORY_SLOT_CAPACITY 20
+#define ITEM_MAX_STACK 99
 
 typedef struct {
     int x;
@@ -11,8 +14,71 @@ typedef struct {
 } Position;
 
 typedef struct {
+    int max_hp;
+    int max_energy;
+    int attack;
+    int defense;
+} BaseAttributes;
+
+typedef BaseAttributes EffectiveAttributes;
+
+typedef struct {
     char name[PLAYER_NAME_CAPACITY];
+    BaseAttributes base_attributes;
+    int current_hp;
+    int current_energy;
 } PlayerState;
+
+typedef enum {
+    ITEM_NONE = 0,
+    ITEM_MEDICAL_KIT,
+    ITEM_SMALL_MEDICAL_PACK,
+    ITEM_ENERGY_DRINK,
+    ITEM_DATA_RECOVERY,
+    ITEM_CONSCIOUSNESS_STABILIZER,
+    ITEM_INSULATED_SUIT,
+    ITEM_PROTECTIVE_JACKET,
+    ITEM_DIGITAL_AMULET,
+    ITEM_REINFORCED_GLOVES,
+    ITEM_SIGNAL_SHIELD,
+    ITEM_MEMORY_FRAGMENT,
+    ITEM_DAMAGED_FLOPPY_DISK,
+    ITEM_UNKNOWN_FILE,
+    ITEM_ENCRYPTED_MESSAGE,
+    ITEM_IDENTITY_FRAGMENT,
+    ITEM_COUNT
+} ItemId;
+
+typedef enum {
+    ITEM_CATEGORY_CONSUMABLE,
+    ITEM_CATEGORY_EQUIPMENT,
+    ITEM_CATEGORY_DATA,
+    ITEM_CATEGORY_COUNT
+} ItemCategory;
+
+typedef enum {
+    EQUIPMENT_SLOT_NONE = -1,
+    EQUIPMENT_SLOT_BODY = 0,
+    EQUIPMENT_SLOT_ACCESSORY,
+    EQUIPMENT_SLOT_HANDS,
+    EQUIPMENT_SLOT_COUNT
+} EquipmentSlot;
+
+typedef struct {
+    ItemId item_id;
+    size_t quantity;
+} InventorySlot;
+
+typedef struct {
+    InventorySlot slots[INVENTORY_SLOT_CAPACITY];
+    size_t slot_count;
+} InventoryState;
+
+typedef struct {
+    ItemId item_ids[EQUIPMENT_SLOT_COUNT];
+} EquipmentState;
+
+
 
 typedef enum {
     MAP_INVALID = -1,
@@ -67,6 +133,8 @@ typedef struct {
 typedef enum {
     GAME_MODE_MAIN_MENU,
     GAME_MODE_EXPLORATION,
+    GAME_MODE_INVENTORY,
+    GAME_MODE_EQUIPMENT,
     GAME_MODE_EXIT
 } GameMode;
 
@@ -79,13 +147,23 @@ typedef enum {
     INPUT_ACTION_MOVE_DOWN,
     INPUT_ACTION_MOVE_RIGHT,
     INPUT_ACTION_INTERACT,
-    INPUT_ACTION_RETURN_TO_MENU
+    INPUT_ACTION_RETURN_TO_MENU,
+    INPUT_ACTION_OPEN_INVENTORY,
+    INPUT_ACTION_OPEN_EQUIPMENT,
+    INPUT_ACTION_NEXT_SELECTION,
+    INPUT_ACTION_PREVIOUS_SELECTION,
+    INPUT_ACTION_INSPECT_ITEM,
+    INPUT_ACTION_USE_ITEM,
+    INPUT_ACTION_EQUIP_ITEM,
+    INPUT_ACTION_UNEQUIP_ITEM
 } InputAction;
 
 typedef struct {
     GameMode mode;
     PlayerState player;
     WorldState world;
+    InventoryState inventory;
+    EquipmentState equipment;
 } GameState;
 
 #endif

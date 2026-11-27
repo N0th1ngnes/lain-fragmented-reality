@@ -49,6 +49,22 @@ static char tile_symbol(const GameState *game, const MapDefinition *map,
     }
 }
 
+static void show_player_resources(const GameState *game)
+{
+    EffectiveAttributes effective;
+
+    if (inventory_calculate_effective_attributes(
+            &game->player, &game->equipment, &effective) !=
+        INVENTORY_RESULT_OK) {
+        puts("Player attributes are unavailable.");
+        return;
+    }
+
+    printf("HP: %d/%d  Energy: %d/%d\n",
+           game->player.current_hp, effective.max_hp,
+           game->player.current_energy, effective.max_energy);
+}
+
 void ui_show_main_menu(void)
 {
     puts("");
@@ -70,7 +86,8 @@ void ui_show_game_screen(const GameState *game)
         return;
     }
 
-    printf("Player: %s\n", game->player.name);
+    printf("Player: %.*s\n", PLAYER_NAME_CAPACITY, game->player.name);
+    show_player_resources(game);
     map = world_get_map(game->world.current_map);
     if (map == NULL) {
         puts("The current area is unavailable.");
@@ -90,6 +107,7 @@ void ui_show_game_screen(const GameState *game)
     puts("@ You  # Wall  : Rubble  T Terminal  ! Event  > Transition");
     puts("W/A/S/D: move");
     puts("E: interact");
+    puts("I: inventory  O: equipment");
     puts("M: return to the main menu");
     puts("Q: exit");
 }
@@ -160,6 +178,155 @@ void ui_show_world_result(const WorldActionResult *result)
     }
 }
 
+void ui_show_inventory_screen(const GameState *game, size_t selection)
+{
+    if (game == NULL || !inventory_validate(&game->inventory)) {
+        puts("Inventory state is unavailable.");
+        return;
+    }
+
+    puts("");
+    puts("=== INVENTORY ===");
+    show_player_resources(game);
+    printf("Slots: %zu/%d\n", game->inventory.slot_count,
+           INVENTORY_SLOT_CAPACITY);
+    if (game->inventory.slot_count == 0) {
+        puts("Inventory is empty.");
+    } else {
+        for (size_t i = 0; i < game->inventory.slot_count; ++i) {
+            const InventorySlot *slot = &game->inventory.slots[i];
+            const ItemDefinition *item =
+                item_get_definition(slot->item_id);
+
+            printf("%c %zu. %s x%zu\n",
+                   i == selection ? '>' : ' ',
+                   i + 1,
+                   item == NULL ? "Unknown item" : item->name,
+                   slot->quantity);
+        }
+    }
+    puts("N/P: select  V: inspect  U: use  F: equip");
+    puts("O: equipment  M: return to exploration  Q: exit");
+}
+
+void ui_show_equipment_screen(const GameState *game, EquipmentSlot selection)
+{
+    EffectiveAttributes effective;
+
+    if (game == NULL || !equipment_validate(&game->equipment)) {
+        puts("Equipment state is unavailable.");
+        return;
+    }
+    if (selection < EQUIPMENT_SLOT_BODY ||
+        selection >= EQUIPMENT_SLOT_COUNT) {
+        puts("Equipment selection is invalid.");
+        return;
+    }
+
+    puts("");
+    puts("=== EQUIPMENT ===");
+    show_player_resources(game);
+    for (size_t i = 0; i < EQUIPMENT_SLOT_COUNT; ++i) {
+        ItemId id = game->equipment.item_ids[i];
+        const ItemDefinition *item = item_get_definition(id);
+        const char *slot_name = equipment_slot_name((EquipmentSlot)i);
+
+        printf("%c %s: %s\n",
+               (EquipmentSlot)i == selection ? '>' : ' ',
+               slot_name == NULL ? "Unknown slot" : slot_name,
+               item == NULL ? "Empty" : item->name);
+    }
+
+    if (inventory_calculate_effective_attributes(
+            &game->player, &game->equipment, &effective) ==
+        INVENTORY_RESULT_OK) {
+        printf("Effective: HP %d  Energy %d  Attack %d  Defense %d\n",
+               effective.max_hp, effective.max_energy,
+               effective.attack, effective.defense);
+    }
+    puts("N/P: select slot  V: inspect  X: unequip");
+    puts("I: inventory  M: return to exploration  Q: exit");
+}
+
+void ui_show_item_details(ItemId id)
+{
+    const ItemDefinition *item = item_get_definition(id);
+    const char *category_name;
+
+    if (item == NULL) {
+        puts("Item not found.");
+        return;
+    }
+
+    category_name = item_category_name(item->category);
+    puts("");
+    printf("=== %s ===\n", item->name);
+    printf("Category: %s\n",
+           category_name == NULL ? "Unknown" : category_name);
+    puts(item->description);
+    printf("Stackable: %s (maximum stack %zu)\n",
+           item->stackable ? "yes" : "no", item->max_stack);
+    if (item->category == ITEM_CATEGORY_CONSUMABLE) {
+        printf("Restores: %d HP, %d energy\n",
+               item->hp_restore, item->energy_restore);
+    } else if (item->category == ITEM_CATEGORY_EQUIPMENT) {
+        printf("Slot: %s\n", equipment_slot_name(item->equipment_slot));
+        printf("Bonuses: +%d max HP, +%d max energy, +%d attack, "
+               "+%d defense\n",
+               item->bonuses.max_hp, item->bonuses.max_energy,
+               item->bonuses.attack, item->bonuses.defense);
+    }
+}
+
+void ui_show_inventory_result(InventoryResult result)
+{
+    switch (result) {
+    case INVENTORY_RESULT_OK:
+        puts("Inventory action completed.");
+        break;
+    case INVENTORY_RESULT_INVALID_ARGUMENT:
+        puts("Invalid inventory action.");
+        break;
+    case INVENTORY_RESULT_INVALID_STATE:
+        puts("Inventory or equipment state is invalid.");
+        break;
+    case INVENTORY_RESULT_INVALID_ITEM:
+        puts("Invalid item.");
+        break;
+    case INVENTORY_RESULT_INVALID_QUANTITY:
+        puts("Invalid quantity.");
+        break;
+    case INVENTORY_RESULT_FULL:
+        puts("Inventory is full.");
+        break;
+    case INVENTORY_RESULT_INSUFFICIENT_QUANTITY:
+    case INVENTORY_RESULT_ITEM_NOT_FOUND:
+        puts("The selected item is not available.");
+        break;
+    case INVENTORY_RESULT_NOT_CONSUMABLE:
+        puts("That item cannot be used.");
+        break;
+    case INVENTORY_RESULT_NOT_EQUIPMENT:
+        puts("That item cannot be equipped.");
+        break;
+    case INVENTORY_RESULT_ALREADY_EQUIPPED:
+        puts("That item is already equipped.");
+        break;
+    case INVENTORY_RESULT_NO_EQUIPMENT:
+        puts("There is no equipment in that slot.");
+        break;
+    case INVENTORY_RESULT_EFFECT_NOT_APPLICABLE:
+        puts("That item's effect cannot be applied now.");
+        break;
+    case INVENTORY_RESULT_INVALID_PLAYER:
+        puts("Player attributes are invalid.");
+        break;
+    case INVENTORY_RESULT_ATTRIBUTE_OVERFLOW:
+        puts("Equipment attributes exceed supported limits.");
+        break;
+    }
+}
+
 void ui_show_invalid_action(GameMode mode)
 {
     puts("");
@@ -168,7 +335,14 @@ void ui_show_invalid_action(GameMode mode)
     if (mode == GAME_MODE_MAIN_MENU) {
         puts("Choose 1 to start or Q to exit.");
     } else if (mode == GAME_MODE_EXPLORATION) {
-        puts("Use W/A/S/D to move, E to interact, M for the menu, or Q to exit.");
+        puts("Use W/A/S/D to move, E to interact, I for inventory, "
+             "O for equipment, M for the menu, or Q to exit.");
+    } else if (mode == GAME_MODE_INVENTORY) {
+        puts("Use N/P to select, V to inspect, U to use, F to equip, "
+             "O for equipment, M to return, or Q to exit.");
+    } else if (mode == GAME_MODE_EQUIPMENT) {
+        puts("Use N/P to select a slot, V to inspect, X to unequip, "
+             "I for inventory, M to return, or Q to exit.");
     }
 }
 

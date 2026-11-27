@@ -31,6 +31,22 @@ InputAction input_action_from_key(int key)
         return INPUT_ACTION_INTERACT;
     case 'm':
         return INPUT_ACTION_RETURN_TO_MENU;
+    case 'i':
+        return INPUT_ACTION_OPEN_INVENTORY;
+    case 'o':
+        return INPUT_ACTION_OPEN_EQUIPMENT;
+    case 'n':
+        return INPUT_ACTION_NEXT_SELECTION;
+    case 'p':
+        return INPUT_ACTION_PREVIOUS_SELECTION;
+    case 'v':
+        return INPUT_ACTION_INSPECT_ITEM;
+    case 'u':
+        return INPUT_ACTION_USE_ITEM;
+    case 'f':
+        return INPUT_ACTION_EQUIP_ITEM;
+    case 'x':
+        return INPUT_ACTION_UNEQUIP_ITEM;
     default:
         return INPUT_ACTION_INVALID;
     }
