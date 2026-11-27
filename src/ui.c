@@ -1,3 +1,4 @@
+#include <inttypes.h>
 #include <stdio.h>
 
 #include "ui.h"
@@ -248,6 +249,118 @@ void ui_show_equipment_screen(const GameState *game, EquipmentSlot selection)
     puts("I: inventory  M: return to exploration  Q: exit");
 }
 
+void ui_show_combat_screen(const GameState *game)
+{
+    const EnemyDefinition *enemy;
+
+    if (game == NULL || !combat_validate(&game->combat)) {
+        puts("Combat state is unavailable.");
+        return;
+    }
+
+    enemy = combat_get_enemy_definition(game->combat.enemy.enemy_id);
+    if (game->combat.outcome == COMBAT_OUTCOME_NOT_STARTED ||
+        enemy == NULL) {
+        puts("No combat encounter is active.");
+        return;
+    }
+
+    puts("");
+    puts("=== COMBAT ===");
+    printf("Player: %.*s  Level: %u  XP: %" PRIu32 "\n",
+           PLAYER_NAME_CAPACITY, game->player.name, game->player.level,
+           game->player.experience);
+    show_player_resources(game);
+    printf("%s: %d/%d HP\n", enemy->name, game->combat.enemy.current_hp,
+           enemy->max_hp);
+
+    if (game->combat.outcome == COMBAT_OUTCOME_ACTIVE) {
+        puts("B: attack  C: abilities  I: items  R: escape");
+        puts("Q: exit");
+    } else if (game->combat.outcome == COMBAT_OUTCOME_VICTORY) {
+        puts("Victory.");
+        puts(game->combat.reward_claimed
+                 ? "Victory reward claimed."
+                 : "G: claim victory reward  M: return to exploration");
+    } else if (game->combat.outcome == COMBAT_OUTCOME_DEFEAT) {
+        puts("Defeat. Returning to exploration.");
+    } else if (game->combat.outcome == COMBAT_OUTCOME_ESCAPED) {
+        puts("You escaped. Returning to exploration.");
+    }
+}
+
+void ui_show_combat_abilities(const GameState *game, size_t selection)
+{
+    if (game == NULL || !combat_validate(&game->combat) ||
+        game->combat.outcome != COMBAT_OUTCOME_ACTIVE) {
+        puts("Combat state is unavailable.");
+        return;
+    }
+    if (selection >= ABILITY_COUNT - 1) {
+        puts("Ability selection is invalid.");
+        return;
+    }
+
+    puts("");
+    puts("=== ABILITIES ===");
+    for (size_t i = 1; i < ABILITY_COUNT; ++i) {
+        const AbilityDefinition *ability =
+            combat_get_ability_definition((AbilityId)i);
+
+        if (ability != NULL) {
+            printf("%c %s - %d energy: %s\n",
+                   i - 1 == selection ? '>' : ' ',
+                   ability->name, ability->energy_cost,
+                   ability->description);
+        }
+    }
+    puts("N/P: select  T: use ability  M: return to combat");
+}
+
+void ui_show_combat_items(const GameState *game, size_t selection)
+{
+    if (game == NULL || !combat_validate(&game->combat) ||
+        game->combat.outcome != COMBAT_OUTCOME_ACTIVE ||
+        !inventory_validate(&game->inventory)) {
+        puts("Combat inventory is unavailable.");
+        return;
+    }
+
+    puts("");
+    puts("=== COMBAT ITEMS ===");
+    if (game->inventory.slot_count == 0) {
+        puts("Inventory is empty.");
+    }
+    for (size_t i = 0; i < game->inventory.slot_count; ++i) {
+        const InventorySlot *slot = &game->inventory.slots[i];
+        const ItemDefinition *item = item_get_definition(slot->item_id);
+
+        printf("%c %zu. %s x%zu\n",
+               i == selection ? '>' : ' ',
+               i + 1,
+               item == NULL ? "Unknown item" : item->name,
+               slot->quantity);
+    }
+    puts("N/P: select  U: use consumable  M: return to combat");
+}
+
+void ui_show_combat_action_result(CombatResult result)
+{
+    const char *message = combat_result_message(result);
+
+    puts(message == NULL ? "Combat action failed." : message);
+}
+
+void ui_show_combat_reward(uint32_t experience, unsigned int levels_gained)
+{
+    printf("Victory reward: %" PRIu32 " XP.\n", experience);
+    if (levels_gained == 0) {
+        puts("No level gained.");
+    } else {
+        printf("Level increased by %u.\n", levels_gained);
+    }
+}
+
 void ui_show_item_details(ItemId id)
 {
     const ItemDefinition *item = item_get_definition(id);
@@ -343,6 +456,12 @@ void ui_show_invalid_action(GameMode mode)
     } else if (mode == GAME_MODE_EQUIPMENT) {
         puts("Use N/P to select a slot, V to inspect, X to unequip, "
              "I for inventory, M to return, or Q to exit.");
+    } else if (mode == GAME_MODE_COMBAT) {
+        puts("Use B to attack, C for abilities, I for items, or R to escape.");
+    } else if (mode == GAME_MODE_COMBAT_ABILITIES) {
+        puts("Use N/P to select, T to use the ability, or M to return.");
+    } else if (mode == GAME_MODE_COMBAT_ITEMS) {
+        puts("Use N/P to select, U to use an item, or M to return.");
     }
 }
 

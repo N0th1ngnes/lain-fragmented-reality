@@ -23,6 +23,11 @@ int main(void)
     assert(input_action_from_key('u') == INPUT_ACTION_USE_ITEM);
     assert(input_action_from_key('f') == INPUT_ACTION_EQUIP_ITEM);
     assert(input_action_from_key('x') == INPUT_ACTION_UNEQUIP_ITEM);
+    assert(input_action_from_key('b') == INPUT_ACTION_COMBAT_ATTACK);
+    assert(input_action_from_key('c') == INPUT_ACTION_OPEN_ABILITIES);
+    assert(input_action_from_key('r') == INPUT_ACTION_ESCAPE_COMBAT);
+    assert(input_action_from_key('g') == INPUT_ACTION_CLAIM_COMBAT_REWARD);
+    assert(input_action_from_key('t') == INPUT_ACTION_USE_ABILITY);
     assert(input_action_from_key('z') == INPUT_ACTION_INVALID);
     assert(input_action_from_key(0xE0) == INPUT_ACTION_INVALID);
     assert(input_action_from_key(-1) == INPUT_ACTION_INVALID);

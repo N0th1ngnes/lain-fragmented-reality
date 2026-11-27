@@ -1,6 +1,6 @@
 # LAIN — FRAGMENTED REALITY: Development Tasks
 
-Phases 1 through 4 are complete after verified Windows builds and automated tests. All later phases remain **Not started**. Implemented gameplay includes grid exploration, map interactions, inventory, consumables, and equipment.
+Phases 1 through 5 are complete after verified Windows builds and automated tests. Phases 6 through 8 remain **Not started**. Implemented gameplay includes grid exploration, map interactions, inventory, consumables, equipment, turn-based combat, abilities, and level progression.
 
 ## Status Legend
 
@@ -63,15 +63,18 @@ Phases 1 through 4 are complete after verified Windows builds and automated test
 
 ## Phase 5 — Turn-Based Combat, Abilities, and Leveling
 
-**Status: Not started**
+**Status: Done**
 
-- [ ] Add enemy IDs, definitions, encounter state, and several enemy types.
-- [ ] Implement attack, defense, abilities, item use, escape, victory, and defeat.
-- [ ] Add Signal Pulse, Firewall, Data Recovery, Glitch, and Reality Distortion.
-- [ ] Implement experience and at least five levels with stat progression.
-- [ ] Add the cybernetic final boss encounter.
+- [x] Add stable enemy IDs, an immutable enemy catalog, validated encounter state, and six enemy definitions.
+- [x] Implement attack, enemy turns, abilities, combat item use, escape, victory, and defeat with explicit terminal states.
+- [x] Enforce one pending enemy turn per successful player action; failed actions do not advance turns or expire effects.
+- [x] Add Signal Pulse, Firewall, Data Recovery, Glitch, and Reality Distortion.
+- [x] Implement one-time world-event encounters through game orchestration, without coupling world definitions to combat.
+- [x] Implement data-driven XP thresholds, multiple level-ups, bounded stat growth, and one-time atomic victory rewards.
+- [x] Add Cybernetic Lain as a final-boss definition for future story integration.
+- [x] Add deterministic combat unit and game-loop integration tests while retaining prior phase tests.
 
-**Completion check:** Combat actions, damage bounds, turn order, item use, escape, rewards, and level progression pass focused tests.
+**Completion check:** Passed. `mingw32-make clean all test` succeeds with MinGW-w64 GCC, C11 warnings enabled, and no compiler warnings. Input, Phase 2 game-loop, world, inventory, combat, and combat-integration tests all pass.
 
 ## Phase 6 — Dialogue, Quests, Glitch, and Narrative
 

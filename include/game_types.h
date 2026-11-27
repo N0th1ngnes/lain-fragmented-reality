@@ -3,10 +3,12 @@
 
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdint.h>
 
 #define PLAYER_NAME_CAPACITY 32
 #define INVENTORY_SLOT_CAPACITY 20
 #define ITEM_MAX_STACK 99
+#define PLAYER_LEVEL_MAX 5
 
 typedef struct {
     int x;
@@ -27,7 +29,30 @@ typedef struct {
     BaseAttributes base_attributes;
     int current_hp;
     int current_energy;
+    unsigned int level;
+    uint32_t experience;
 } PlayerState;
+
+typedef enum {
+    ENEMY_NONE = 0,
+    ENEMY_STATIC_FRAGMENT,
+    ENEMY_LOST_SIGNAL,
+    ENEMY_MEMORY_PARASITE,
+    ENEMY_DISTORTED_HUMAN,
+    ENEMY_WIRED_PHANTOM,
+    ENEMY_CYBERNETIC_LAIN,
+    ENEMY_COUNT
+} EnemyId;
+
+typedef enum {
+    ABILITY_NONE = 0,
+    ABILITY_SIGNAL_PULSE,
+    ABILITY_FIREWALL,
+    ABILITY_DATA_RECOVERY,
+    ABILITY_GLITCH,
+    ABILITY_REALITY_DISTORTION,
+    ABILITY_COUNT
+} AbilityId;
 
 typedef enum {
     ITEM_NONE = 0,
@@ -135,6 +160,9 @@ typedef enum {
     GAME_MODE_EXPLORATION,
     GAME_MODE_INVENTORY,
     GAME_MODE_EQUIPMENT,
+    GAME_MODE_COMBAT,
+    GAME_MODE_COMBAT_ABILITIES,
+    GAME_MODE_COMBAT_ITEMS,
     GAME_MODE_EXIT
 } GameMode;
 
@@ -155,8 +183,46 @@ typedef enum {
     INPUT_ACTION_INSPECT_ITEM,
     INPUT_ACTION_USE_ITEM,
     INPUT_ACTION_EQUIP_ITEM,
-    INPUT_ACTION_UNEQUIP_ITEM
+    INPUT_ACTION_UNEQUIP_ITEM,
+    INPUT_ACTION_COMBAT_ATTACK,
+    INPUT_ACTION_OPEN_ABILITIES,
+    INPUT_ACTION_ESCAPE_COMBAT,
+    INPUT_ACTION_USE_ABILITY,
+    INPUT_ACTION_CLAIM_COMBAT_REWARD
 } InputAction;
+
+typedef enum {
+    COMBAT_OUTCOME_NOT_STARTED,
+    COMBAT_OUTCOME_ACTIVE,
+    COMBAT_OUTCOME_VICTORY,
+    COMBAT_OUTCOME_DEFEAT,
+    COMBAT_OUTCOME_ESCAPED
+} CombatOutcome;
+
+typedef struct {
+    EnemyId enemy_id;
+    int current_hp;
+} EnemyState;
+
+typedef struct {
+    int defense_bonus;
+    unsigned int turns_remaining;
+} TimedDefense;
+
+typedef struct {
+    int attack_penalty;
+    unsigned int turns_remaining;
+} TimedWeakness;
+
+typedef struct {
+    CombatOutcome outcome;
+    EnemyState enemy;
+    TimedDefense player_defense;
+    TimedWeakness enemy_weakness;
+    bool enemy_turn_pending;
+    bool reward_claimed;
+    unsigned int enemy_turn_count;
+} CombatState;
 
 typedef struct {
     GameMode mode;
@@ -164,6 +230,7 @@ typedef struct {
     WorldState world;
     InventoryState inventory;
     EquipmentState equipment;
+    CombatState combat;
 } GameState;
 
 #endif

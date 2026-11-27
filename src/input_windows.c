@@ -47,6 +47,16 @@ InputAction input_action_from_key(int key)
         return INPUT_ACTION_EQUIP_ITEM;
     case 'x':
         return INPUT_ACTION_UNEQUIP_ITEM;
+    case 'b':
+        return INPUT_ACTION_COMBAT_ATTACK;
+    case 'c':
+        return INPUT_ACTION_OPEN_ABILITIES;
+    case 'r':
+        return INPUT_ACTION_ESCAPE_COMBAT;
+    case 'g':
+        return INPUT_ACTION_CLAIM_COMBAT_REWARD;
+    case 't':
+        return INPUT_ACTION_USE_ABILITY;
     default:
         return INPUT_ACTION_INVALID;
     }
