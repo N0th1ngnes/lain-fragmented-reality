@@ -2,9 +2,11 @@
 #define LAIN_UI_H
 
 #include "game_types.h"
+#include "world.h"
 
 void ui_show_main_menu(void);
 void ui_show_game_screen(const GameState *game);
+void ui_show_world_result(const WorldActionResult *result);
 void ui_show_invalid_action(GameMode mode);
 void ui_show_exit_message(void);
 

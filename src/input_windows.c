@@ -27,6 +27,8 @@ InputAction input_action_from_key(int key)
         return INPUT_ACTION_MOVE_DOWN;
     case 'd':
         return INPUT_ACTION_MOVE_RIGHT;
+    case 'e':
+        return INPUT_ACTION_INTERACT;
     case 'm':
         return INPUT_ACTION_RETURN_TO_MENU;
     default:

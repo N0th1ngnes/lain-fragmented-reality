@@ -1,6 +1,6 @@
 # LAIN — FRAGMENTED REALITY: Development Tasks
 
-Phases 1 and 2 are complete after verified Windows builds and automated tests. All later phases remain **Not started**. No gameplay systems have been implemented.
+Phases 1 through 3 are complete after verified Windows builds and automated tests. All later phases remain **Not started**. Implemented gameplay is limited to grid exploration and its map interactions.
 
 ## Status Legend
 
@@ -36,13 +36,16 @@ Phases 1 and 2 are complete after verified Windows builds and automated tests. A
 
 ## Phase 3 — Grid Map and Exploration
 
-**Status: Not started**
+**Status: Done**
 
-- [ ] Add at least one grid map of 10x10 or larger and define distinct zones.
-- [ ] Implement bounded movement, wall checks, map display, and interaction points.
-- [ ] Connect exploration events to the game coordinator.
+- [x] Add five 12x12 maps with distinct zones and validated terrain, object, event, and transition definitions.
+- [x] Add bounded movement, passability checks, automatic validated transitions, and transactional world-state updates.
+- [x] Add one-time and repeatable exploration events, object discovery, and terminal interactions.
+- [x] Connect world actions to game orchestration while keeping UI presentation separate from state changes.
+- [x] Render the current area with deterministic feature-symbol priority and player precedence.
+- [x] Add focused tests for spawn, four-way movement, boundaries, walls, zones, feature queries, interactions, events, transitions, and invalid map/state data.
 
-**Completion check:** Movement, boundaries, blocked tiles, zone transitions, and interactions behave as specified and pass focused tests.
+**Completion check:** Passed. `mingw32-make clean all test` succeeds with MinGW-w64 GCC 15.2.0, C11 warnings enabled, and no warnings. Input, Phase 2 game-loop, and world tests all pass.
 
 ## Phase 4 — Inventory, Items, and Equipment
 
