@@ -156,6 +156,43 @@ typedef struct {
 } WorldState;
 
 typedef enum {
+    QUEST_NONE = 0,
+    QUEST_LOST_MEMORY = 1,
+    QUEST_BROKEN_SIGNAL = 2,
+    QUEST_UNKNOWN_MESSAGE = 3,
+    QUEST_COUNT = 4
+} QuestId;
+
+typedef enum {
+    QUEST_STATUS_INACTIVE = 0,
+    QUEST_STATUS_ACTIVE = 1,
+    QUEST_STATUS_COMPLETED = 2,
+    QUEST_STATUS_FAILED = 3,
+    QUEST_STATUS_COUNT = 4
+} QuestStatus;
+
+typedef struct {
+    QuestStatus status;
+    uint8_t completed_stage;
+    bool reward_issued;
+} QuestState;
+
+typedef struct {
+    uint8_t instability;
+    uint64_t story_flags;
+    uint64_t known_facts;
+    QuestState quests[QUEST_COUNT];
+} NarrativeState;
+
+typedef struct {
+    PlayerState player;
+    WorldState world;
+    InventoryState inventory;
+    EquipmentState equipment;
+    NarrativeState narrative;
+} PersistentState;
+
+typedef enum {
     GAME_MODE_MAIN_MENU,
     GAME_MODE_EXPLORATION,
     GAME_MODE_INVENTORY,
@@ -163,7 +200,9 @@ typedef enum {
     GAME_MODE_COMBAT,
     GAME_MODE_COMBAT_ABILITIES,
     GAME_MODE_COMBAT_ITEMS,
-    GAME_MODE_EXIT
+    GAME_MODE_EXIT,
+    GAME_MODE_DIALOGUE,
+    GAME_MODE_QUEST_LOG
 } GameMode;
 
 typedef enum {
@@ -188,7 +227,8 @@ typedef enum {
     INPUT_ACTION_OPEN_ABILITIES,
     INPUT_ACTION_ESCAPE_COMBAT,
     INPUT_ACTION_USE_ABILITY,
-    INPUT_ACTION_CLAIM_COMBAT_REWARD
+    INPUT_ACTION_CLAIM_COMBAT_REWARD,
+    INPUT_ACTION_OPEN_QUEST_LOG
 } InputAction;
 
 typedef enum {
@@ -226,10 +266,7 @@ typedef struct {
 
 typedef struct {
     GameMode mode;
-    PlayerState player;
-    WorldState world;
-    InventoryState inventory;
-    EquipmentState equipment;
+    PersistentState persistent;
     CombatState combat;
 } GameState;
 

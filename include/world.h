@@ -120,6 +120,7 @@ const MapEventDefinition *world_get_event_by_id(WorldEventId id);
 bool world_tile_is_passable(TileType tile);
 bool world_validate_map(const MapDefinition *map);
 bool world_validate_catalog(void);
+bool world_state_validate(const WorldState *world);
 WorldActionResult world_move(WorldState *world, Direction direction);
 WorldActionResult world_interact(WorldState *world);
 

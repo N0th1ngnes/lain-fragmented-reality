@@ -1,6 +1,6 @@
 # LAIN — FRAGMENTED REALITY: Development Tasks
 
-Phases 1 through 5 are complete after verified Windows builds and automated tests. Phases 6 through 8 remain **Not started**. Implemented gameplay includes grid exploration, map interactions, inventory, consumables, equipment, turn-based combat, abilities, and level progression.
+Phases 1 through 6 are complete after verified Windows builds and automated tests. Phases 7 and 8 remain **Not started**. Implemented gameplay includes grid exploration, map interactions, inventory, consumables, equipment, turn-based combat, abilities, level progression, narrative quests, dialogue, instability, and the story ending.
 
 ## Status Legend
 
@@ -78,15 +78,15 @@ Phases 1 through 5 are complete after verified Windows builds and automated test
 
 ## Phase 6 — Dialogue, Quests, Glitch, and Narrative
 
-**Status: Not started**
+**Status: Done**
 
-- [ ] Add dialogue choices and explicit story flags.
-- [ ] Implement at least three quests with trackable states, progress, and rewards.
-- [ ] Implement the 0–100 instability value with clamping and documented threshold effects.
-- [ ] Connect events, dialogue, encounters, and quest progress through game logic.
-- [ ] Write an original story culminating in the planned ending.
+- [x] Add data-driven dialogue choices and explicit, validated story flags.
+- [x] Implement three sequential quests with trackable states, progress, transactional rewards, and retry when inventory is full.
+- [x] Implement the 0–100 instability value with safe clamping and four tested glitch bands.
+- [x] Connect world events, dialogue, combat victories, encounters, and quest progress through game orchestration.
+- [x] Write an original story culminating in the one-time ending after Cybernetic Lain is defeated.
 
-**Completion check:** Dialogue choices update only their intended flags; quest progression and instability effects are repeatable and testable.
+**Completion check:** Passed. Dialogue consequences, quest progression and rewards, event/combat fact recording, Wired Phantom and final encounter gates, and the ending are covered by the Windows automated test suite. Instability bands are Stable (0–24), Unstable (25–49), Distorted (50–74), and Critical (75–100). Linux support and Save/Load remain unverified or unimplemented and are tracked in later phases.
 
 ## Phase 7 — Versioned Text Save and Load
 

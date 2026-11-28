@@ -57,6 +57,8 @@ InputAction input_action_from_key(int key)
         return INPUT_ACTION_CLAIM_COMBAT_REWARD;
     case 't':
         return INPUT_ACTION_USE_ABILITY;
+    case 'j':
+        return INPUT_ACTION_OPEN_QUEST_LOG;
     default:
         return INPUT_ACTION_INVALID;
     }

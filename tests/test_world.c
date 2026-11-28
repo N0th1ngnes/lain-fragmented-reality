@@ -356,6 +356,11 @@ static void test_interactions_and_invalid_state(void)
     WorldActionResult result;
 
     assert(world_init(&world));
+    assert(world_state_validate(&world));
+    world.position = (Position){-1, 0};
+    assert(!world_state_validate(&world));
+    world.position = (Position){2, 2};
+    assert(world_state_validate(&world));
     result = world_interact(&world);
     assert(result.status == WORLD_ACTION_NO_OBJECT);
     assert(result.object_id == WORLD_OBJECT_NONE);
@@ -380,6 +385,7 @@ static void test_interactions_and_invalid_state(void)
     assert(result.object_id == WORLD_OBJECT_ABANDONED_TERMINAL);
 
     world.current_map = (MapId)MAP_COUNT;
+    assert(!world_state_validate(&world));
     before = world;
     result = world_move(&world, DIRECTION_NORTH);
     assert(result.status == WORLD_ACTION_INVALID_STATE);

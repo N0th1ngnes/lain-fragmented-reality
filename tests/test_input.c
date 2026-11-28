@@ -28,6 +28,8 @@ int main(void)
     assert(input_action_from_key('r') == INPUT_ACTION_ESCAPE_COMBAT);
     assert(input_action_from_key('g') == INPUT_ACTION_CLAIM_COMBAT_REWARD);
     assert(input_action_from_key('t') == INPUT_ACTION_USE_ABILITY);
+    assert(input_action_from_key('j') == INPUT_ACTION_OPEN_QUEST_LOG);
+    assert(input_action_from_key('J') == INPUT_ACTION_OPEN_QUEST_LOG);
     assert(input_action_from_key('z') == INPUT_ACTION_INVALID);
     assert(input_action_from_key(0xE0) == INPUT_ACTION_INVALID);
     assert(input_action_from_key(-1) == INPUT_ACTION_INVALID);

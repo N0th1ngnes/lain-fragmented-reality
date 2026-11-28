@@ -5,9 +5,12 @@
 
 #include "combat.h"
 #include "game_types.h"
+#include "story.h"
 
 bool game_init(GameState *game);
 bool game_run(GameState *game);
 CombatResult game_start_combat(GameState *game, EnemyId enemy_id);
+StoryResult game_apply_dialogue_choice(GameState *game, DialogueId dialogue,
+                                       DialogueChoiceId choice);
 
 #endif

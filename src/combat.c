@@ -30,7 +30,7 @@ static const EnemyDefinition enemy_catalog[] = {
      58, 13, 4, 80, true, ENEMY_BEHAVIOR_NONE},
     {ENEMY_WIRED_PHANTOM, "Wired Phantom",
      "A fast-moving echo that slips through defenses.",
-     78, 15, 6, 120, true, ENEMY_BEHAVIOR_ARMOR_PIERCE},
+     78, 15, 6, 120, false, ENEMY_BEHAVIOR_ARMOR_PIERCE},
     {ENEMY_CYBERNETIC_LAIN, "Cybernetic Lain",
      "A cold replica built from fragments of a familiar identity.",
      150, 18, 8, 300, false, ENEMY_BEHAVIOR_PERIODIC_SURGE}
@@ -237,6 +237,12 @@ static bool player_state_valid(const PlayerState *player,
 
     return inventory_calculate_effective_attributes(
                player, equipment, &effective) == INVENTORY_RESULT_OK;
+}
+
+bool combat_validate_player_state(const PlayerState *player,
+                                  const EquipmentState *equipment)
+{
+    return player_state_valid(player, equipment);
 }
 
 bool combat_validate(const CombatState *combat)

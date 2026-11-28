@@ -11,8 +11,8 @@ static char tile_symbol(const GameState *game, const MapDefinition *map,
     const MapEventDefinition *event;
     TileType tile;
 
-    if (position.x == game->world.position.x &&
-        position.y == game->world.position.y) {
+    if (position.x == game->persistent.world.position.x &&
+        position.y == game->persistent.world.position.y) {
         return '@';
     }
 
@@ -30,7 +30,7 @@ static char tile_symbol(const GameState *game, const MapDefinition *map,
     if (event != NULL && event->id > WORLD_EVENT_NONE &&
         event->id < WORLD_EVENT_COUNT &&
         (event->policy == WORLD_EVENT_REPEATABLE ||
-         !game->world.triggered_events[event->id])) {
+         !game->persistent.world.triggered_events[event->id])) {
         return '!';
     }
 
@@ -55,15 +55,16 @@ static void show_player_resources(const GameState *game)
     EffectiveAttributes effective;
 
     if (inventory_calculate_effective_attributes(
-            &game->player, &game->equipment, &effective) !=
+            &game->persistent.player, &game->persistent.equipment,
+            &effective) !=
         INVENTORY_RESULT_OK) {
         puts("Player attributes are unavailable.");
         return;
     }
 
     printf("HP: %d/%d  Energy: %d/%d\n",
-           game->player.current_hp, effective.max_hp,
-           game->player.current_energy, effective.max_energy);
+           game->persistent.player.current_hp, effective.max_hp,
+           game->persistent.player.current_energy, effective.max_energy);
 }
 
 void ui_show_main_menu(void)
@@ -87,9 +88,10 @@ void ui_show_game_screen(const GameState *game)
         return;
     }
 
-    printf("Player: %.*s\n", PLAYER_NAME_CAPACITY, game->player.name);
+    printf("Player: %.*s\n", PLAYER_NAME_CAPACITY,
+           game->persistent.player.name);
     show_player_resources(game);
-    map = world_get_map(game->world.current_map);
+    map = world_get_map(game->persistent.world.current_map);
     if (map == NULL) {
         puts("The current area is unavailable.");
         return;
@@ -108,7 +110,7 @@ void ui_show_game_screen(const GameState *game)
     puts("@ You  # Wall  : Rubble  T Terminal  ! Event  > Transition");
     puts("W/A/S/D: move");
     puts("E: interact");
-    puts("I: inventory  O: equipment");
+    puts("I: inventory  O: equipment  J: quest log");
     puts("M: return to the main menu");
     puts("Q: exit");
 }
@@ -181,7 +183,8 @@ void ui_show_world_result(const WorldActionResult *result)
 
 void ui_show_inventory_screen(const GameState *game, size_t selection)
 {
-    if (game == NULL || !inventory_validate(&game->inventory)) {
+    if (game == NULL ||
+        !inventory_validate(&game->persistent.inventory)) {
         puts("Inventory state is unavailable.");
         return;
     }
@@ -189,13 +192,14 @@ void ui_show_inventory_screen(const GameState *game, size_t selection)
     puts("");
     puts("=== INVENTORY ===");
     show_player_resources(game);
-    printf("Slots: %zu/%d\n", game->inventory.slot_count,
+    printf("Slots: %zu/%d\n", game->persistent.inventory.slot_count,
            INVENTORY_SLOT_CAPACITY);
-    if (game->inventory.slot_count == 0) {
+    if (game->persistent.inventory.slot_count == 0) {
         puts("Inventory is empty.");
     } else {
-        for (size_t i = 0; i < game->inventory.slot_count; ++i) {
-            const InventorySlot *slot = &game->inventory.slots[i];
+        for (size_t i = 0; i < game->persistent.inventory.slot_count; ++i) {
+            const InventorySlot *slot =
+                &game->persistent.inventory.slots[i];
             const ItemDefinition *item =
                 item_get_definition(slot->item_id);
 
@@ -214,7 +218,8 @@ void ui_show_equipment_screen(const GameState *game, EquipmentSlot selection)
 {
     EffectiveAttributes effective;
 
-    if (game == NULL || !equipment_validate(&game->equipment)) {
+    if (game == NULL ||
+        !equipment_validate(&game->persistent.equipment)) {
         puts("Equipment state is unavailable.");
         return;
     }
@@ -228,7 +233,7 @@ void ui_show_equipment_screen(const GameState *game, EquipmentSlot selection)
     puts("=== EQUIPMENT ===");
     show_player_resources(game);
     for (size_t i = 0; i < EQUIPMENT_SLOT_COUNT; ++i) {
-        ItemId id = game->equipment.item_ids[i];
+        ItemId id = game->persistent.equipment.item_ids[i];
         const ItemDefinition *item = item_get_definition(id);
         const char *slot_name = equipment_slot_name((EquipmentSlot)i);
 
@@ -239,7 +244,8 @@ void ui_show_equipment_screen(const GameState *game, EquipmentSlot selection)
     }
 
     if (inventory_calculate_effective_attributes(
-            &game->player, &game->equipment, &effective) ==
+            &game->persistent.player, &game->persistent.equipment,
+            &effective) ==
         INVENTORY_RESULT_OK) {
         printf("Effective: HP %d  Energy %d  Attack %d  Defense %d\n",
                effective.max_hp, effective.max_energy,
@@ -268,8 +274,9 @@ void ui_show_combat_screen(const GameState *game)
     puts("");
     puts("=== COMBAT ===");
     printf("Player: %.*s  Level: %u  XP: %" PRIu32 "\n",
-           PLAYER_NAME_CAPACITY, game->player.name, game->player.level,
-           game->player.experience);
+           PLAYER_NAME_CAPACITY, game->persistent.player.name,
+           game->persistent.player.level,
+           game->persistent.player.experience);
     show_player_resources(game);
     printf("%s: %d/%d HP\n", enemy->name, game->combat.enemy.current_hp,
            enemy->max_hp);
@@ -279,9 +286,11 @@ void ui_show_combat_screen(const GameState *game)
         puts("Q: exit");
     } else if (game->combat.outcome == COMBAT_OUTCOME_VICTORY) {
         puts("Victory.");
-        puts(game->combat.reward_claimed
-                 ? "Victory reward claimed."
-                 : "G: claim victory reward  M: return to exploration");
+        if (game->combat.reward_claimed) {
+            puts("Victory reward claimed. M: return to exploration");
+        } else {
+            puts("G: claim victory reward before returning to exploration.");
+        }
     } else if (game->combat.outcome == COMBAT_OUTCOME_DEFEAT) {
         puts("Defeat. Returning to exploration.");
     } else if (game->combat.outcome == COMBAT_OUTCOME_ESCAPED) {
@@ -321,18 +330,19 @@ void ui_show_combat_items(const GameState *game, size_t selection)
 {
     if (game == NULL || !combat_validate(&game->combat) ||
         game->combat.outcome != COMBAT_OUTCOME_ACTIVE ||
-        !inventory_validate(&game->inventory)) {
+        !inventory_validate(&game->persistent.inventory)) {
         puts("Combat inventory is unavailable.");
         return;
     }
 
     puts("");
     puts("=== COMBAT ITEMS ===");
-    if (game->inventory.slot_count == 0) {
+    if (game->persistent.inventory.slot_count == 0) {
         puts("Inventory is empty.");
     }
-    for (size_t i = 0; i < game->inventory.slot_count; ++i) {
-        const InventorySlot *slot = &game->inventory.slots[i];
+    for (size_t i = 0; i < game->persistent.inventory.slot_count; ++i) {
+        const InventorySlot *slot =
+            &game->persistent.inventory.slots[i];
         const ItemDefinition *item = item_get_definition(slot->item_id);
 
         printf("%c %zu. %s x%zu\n",
@@ -342,6 +352,195 @@ void ui_show_combat_items(const GameState *game, size_t selection)
                slot->quantity);
     }
     puts("N/P: select  U: use consumable  M: return to combat");
+}
+
+static const char *quest_status_name(QuestStatus status)
+{
+    switch (status) {
+    case QUEST_STATUS_INACTIVE:
+        return "Inactive";
+    case QUEST_STATUS_ACTIVE:
+        return "Active";
+    case QUEST_STATUS_COMPLETED:
+        return "Completed";
+    case QUEST_STATUS_FAILED:
+        return "Failed";
+    case QUEST_STATUS_COUNT:
+        break;
+    }
+    return "Invalid";
+}
+
+static const char *story_result_message(StoryResult result)
+{
+    switch (result) {
+    case STORY_RESULT_OK:
+        return "Dialogue choice completed.";
+    case STORY_RESULT_INVALID_ARGUMENT:
+        return "Dialogue action received invalid arguments.";
+    case STORY_RESULT_INVALID_STATE:
+        return "Dialogue is unavailable because the story state is invalid.";
+    case STORY_RESULT_INVALID_DIALOGUE:
+        return "This dialogue is unavailable.";
+    case STORY_RESULT_INVALID_CHOICE:
+        return "The selected dialogue choice is invalid.";
+    case STORY_RESULT_CHOICE_UNAVAILABLE:
+        return "That dialogue choice is no longer available.";
+    case STORY_RESULT_TRANSACTION_FAILED:
+        return "The dialogue choice could not be completed; no changes were made.";
+    case STORY_RESULT_PROGRESS_UNAVAILABLE:
+        return "The required story progress has not been completed.";
+    case STORY_RESULT_ALREADY_COMPLETED:
+        return "This story event has already been completed.";
+    }
+    return "The dialogue action could not be completed.";
+}
+
+StoryResult ui_show_dialogue_screen(const PersistentState *persistent,
+                                    DialogueId dialogue, size_t selection,
+                                    DialogueView *view)
+{
+    StoryResult result;
+
+    if (view == NULL) {
+        puts("Dialogue view is unavailable.");
+        return STORY_RESULT_INVALID_ARGUMENT;
+    }
+
+    result = story_get_dialogue_view(persistent, dialogue, view);
+    if (result != STORY_RESULT_OK) {
+        puts(story_result_message(result));
+        return result;
+    }
+
+    puts("");
+    puts("=== DIALOGUE ===");
+    printf("%s\n", view->speaker);
+    puts(view->text);
+    if (view->choice_count == 0) {
+        puts("No choices are currently available.");
+    } else {
+        for (size_t i = 0; i < view->choice_count; ++i) {
+            printf("%c %zu. %s\n",
+                   i == selection ? '>' : ' ',
+                   i + 1, view->choices[i].text);
+        }
+    }
+    puts("N/P: select  T: confirm  M: return to exploration");
+    return STORY_RESULT_OK;
+}
+
+void ui_show_quest_log(const PersistentState *persistent, size_t selection)
+{
+    if (persistent == NULL || selection >= QUEST_COUNT - 1) {
+        puts("Quest log is unavailable.");
+        return;
+    }
+
+    puts("");
+    puts("=== QUEST LOG ===");
+    for (size_t i = 0; i < QUEST_COUNT - 1; ++i) {
+        QuestView view;
+        QuestId quest = (QuestId)(i + 1);
+
+        if (!story_get_quest_view(persistent, quest, &view)) {
+            puts("Quest data is unavailable.");
+            return;
+        }
+
+        printf("%c %s [%s]\n",
+               i == selection ? '>' : ' ',
+               view.title, quest_status_name(view.status));
+        printf("  Progress: %u/%u\n",
+               (unsigned int)view.stage,
+               (unsigned int)view.objective_count);
+        printf("  Objective: %s\n", view.current_objective);
+        if (view.status == QUEST_STATUS_COMPLETED) {
+            puts("  Reward: issued.");
+        } else if (view.ready_to_complete) {
+            puts("  Reward: ready to claim.");
+        } else {
+            puts("  Reward: not claimable.");
+        }
+    }
+    puts("N/P: select quest  M: return to exploration");
+}
+
+void ui_show_dialogue_action_result(StoryResult result,
+                                    DialogueChoiceId choice)
+{
+    if (result != STORY_RESULT_OK) {
+        puts(story_result_message(result));
+        return;
+    }
+
+    switch (choice) {
+    case DIALOGUE_CHOICE_ACCEPT_ARCHIVE_SEARCH:
+        puts("You agree to search the archive.");
+        break;
+    case DIALOGUE_CHOICE_DELETE_ARCHIVE_TRACE:
+        puts("The archive trace is erased.");
+        break;
+    case DIALOGUE_CHOICE_RESTORE_RELAY:
+        puts("The relay is restored and its reward is claimed.");
+        break;
+    case DIALOGUE_CHOICE_DECRYPT_MESSAGE:
+        puts("You decrypt the unknown message.");
+        break;
+    case DIALOGUE_CHOICE_PRESERVE_MESSAGE:
+        puts("You leave the message unread.");
+        break;
+    case DIALOGUE_CHOICE_NONE:
+    case DIALOGUE_CHOICE_COUNT:
+        puts("Dialogue choice completed.");
+        break;
+    }
+}
+
+void ui_show_quest_reward_result(QuestId quest, bool claimed)
+{
+    const char *title;
+
+    switch (quest) {
+    case QUEST_LOST_MEMORY:
+        title = "Lost Memory";
+        break;
+    case QUEST_BROKEN_SIGNAL:
+        title = "Broken Signal";
+        break;
+    case QUEST_UNKNOWN_MESSAGE:
+        title = "The Unknown Message";
+        break;
+    case QUEST_NONE:
+    case QUEST_COUNT:
+    default:
+        title = "Quest";
+        break;
+    }
+
+    if (claimed) {
+        printf("%s reward claimed.\n", title);
+    } else {
+        printf("Could not claim the %s reward; no state was changed.\n",
+               title);
+    }
+}
+
+void ui_show_ending(const StoryEndingView *view)
+{
+    if (view == NULL) {
+        puts("The ending could not be displayed.");
+        return;
+    }
+
+    puts("");
+    printf("=== %s ===\n", view->title);
+    puts(view->revelation);
+    puts(view->archive_reflection);
+    puts(view->relay_reflection);
+    puts(view->message_reflection);
+    puts(view->phantom_reflection);
+    puts(view->erasure);
 }
 
 void ui_show_combat_action_result(CombatResult result)
@@ -449,7 +648,7 @@ void ui_show_invalid_action(GameMode mode)
         puts("Choose 1 to start or Q to exit.");
     } else if (mode == GAME_MODE_EXPLORATION) {
         puts("Use W/A/S/D to move, E to interact, I for inventory, "
-             "O for equipment, M for the menu, or Q to exit.");
+             "O for equipment, J for quests, M for the menu, or Q to exit.");
     } else if (mode == GAME_MODE_INVENTORY) {
         puts("Use N/P to select, V to inspect, U to use, F to equip, "
              "O for equipment, M to return, or Q to exit.");
@@ -462,6 +661,10 @@ void ui_show_invalid_action(GameMode mode)
         puts("Use N/P to select, T to use the ability, or M to return.");
     } else if (mode == GAME_MODE_COMBAT_ITEMS) {
         puts("Use N/P to select, U to use an item, or M to return.");
+    } else if (mode == GAME_MODE_DIALOGUE) {
+        puts("Use N/P to select a choice, T to confirm, or M to return.");
+    } else if (mode == GAME_MODE_QUEST_LOG) {
+        puts("Use N/P to select a quest or M to return.");
     }
 }
 

@@ -63,6 +63,8 @@ const EnemyDefinition *combat_get_enemy_definition(EnemyId id);
 const AbilityDefinition *combat_get_ability_definition(AbilityId id);
 bool combat_catalog_validate(void);
 bool combat_validate(const CombatState *combat);
+bool combat_validate_player_state(const PlayerState *player,
+                                  const EquipmentState *equipment);
 unsigned int combat_max_level(void);
 uint32_t combat_level_threshold(unsigned int level);
 const char *combat_result_message(CombatResult result);

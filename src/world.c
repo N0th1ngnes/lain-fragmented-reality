@@ -766,6 +766,14 @@ static bool world_state_is_valid(const WorldState *world,
     return true;
 }
 
+bool world_state_validate(const WorldState *world)
+{
+    const MapDefinition *current_map;
+    WorldActionFailure failure;
+
+    return world_state_is_valid(world, &current_map, &failure);
+}
+
 static bool direction_is_valid(Direction direction)
 {
     switch (direction) {
