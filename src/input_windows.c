@@ -59,6 +59,12 @@ InputAction input_action_from_key(int key)
         return INPUT_ACTION_USE_ABILITY;
     case 'j':
         return INPUT_ACTION_OPEN_QUEST_LOG;
+    case 'y':
+        return INPUT_ACTION_OPEN_SAVE_LOAD;
+    case 'h':
+        return INPUT_ACTION_SAVE_GAME;
+    case 'l':
+        return INPUT_ACTION_LOAD_GAME;
     default:
         return INPUT_ACTION_INVALID;
     }

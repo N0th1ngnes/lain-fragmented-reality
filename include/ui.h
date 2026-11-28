@@ -6,6 +6,7 @@
 #include "inventory.h"
 #include "story.h"
 #include "world.h"
+#include "save.h"
 
 void ui_show_main_menu(void);
 void ui_show_game_screen(const GameState *game);
@@ -29,5 +30,7 @@ void ui_show_item_details(ItemId id);
 void ui_show_inventory_result(InventoryResult result);
 void ui_show_invalid_action(GameMode mode);
 void ui_show_exit_message(void);
+void ui_show_save_load_screen(void);
+void ui_show_save_result(SaveResult result);
 
 #endif

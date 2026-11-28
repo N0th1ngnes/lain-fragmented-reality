@@ -101,6 +101,7 @@ static bool game_state_candidate_valid(const GameState *game)
     case GAME_MODE_EXIT:
     case GAME_MODE_DIALOGUE:
     case GAME_MODE_QUEST_LOG:
+    case GAME_MODE_SAVE_LOAD:
         break;
     default:
         return false;
@@ -825,6 +826,8 @@ static void handle_exploration_action(GameState *game, InputAction action,
     } else if (action == INPUT_ACTION_OPEN_QUEST_LOG) {
         *quest_selection = 0;
         game->mode = GAME_MODE_QUEST_LOG;
+    } else if (action == INPUT_ACTION_OPEN_SAVE_LOAD) {
+        game->mode = GAME_MODE_SAVE_LOAD;
     } else if (action == INPUT_ACTION_RETURN_TO_MENU) {
         game->mode = GAME_MODE_MAIN_MENU;
     } else if (action == INPUT_ACTION_EXIT) {
@@ -945,6 +948,21 @@ bool game_run(GameState *game)
                                     false)) {
                     ui_show_invalid_action(game->mode);
                 }
+            } else if (action == INPUT_ACTION_RETURN_TO_MENU) {
+                game->mode = GAME_MODE_EXPLORATION;
+            } else if (action == INPUT_ACTION_EXIT) {
+                game->mode = GAME_MODE_EXIT;
+            } else {
+                ui_show_invalid_action(game->mode);
+            }
+            break;
+        case GAME_MODE_SAVE_LOAD:
+            ui_show_save_load_screen();
+            action = get_input();
+            if (action == INPUT_ACTION_SAVE_GAME) {
+                ui_show_save_result(save_write(game, SAVE_FILE_PATH));
+            } else if (action == INPUT_ACTION_LOAD_GAME) {
+                ui_show_save_result(save_load(game, SAVE_FILE_PATH));
             } else if (action == INPUT_ACTION_RETURN_TO_MENU) {
                 game->mode = GAME_MODE_EXPLORATION;
             } else if (action == INPUT_ACTION_EXIT) {

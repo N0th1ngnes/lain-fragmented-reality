@@ -6,6 +6,7 @@
 #include "combat.h"
 #include "game_types.h"
 #include "story.h"
+#include "save.h"
 
 bool game_init(GameState *game);
 bool game_run(GameState *game);

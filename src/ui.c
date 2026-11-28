@@ -111,6 +111,7 @@ void ui_show_game_screen(const GameState *game)
     puts("W/A/S/D: move");
     puts("E: interact");
     puts("I: inventory  O: equipment  J: quest log");
+    puts("Y: Save / Load (H: save, L: load)");
     puts("M: return to the main menu");
     puts("Q: exit");
 }
@@ -648,7 +649,8 @@ void ui_show_invalid_action(GameMode mode)
         puts("Choose 1 to start or Q to exit.");
     } else if (mode == GAME_MODE_EXPLORATION) {
         puts("Use W/A/S/D to move, E to interact, I for inventory, "
-             "O for equipment, J for quests, M for the menu, or Q to exit.");
+             "O for equipment, J for quests, Y for Save / Load, "
+             "M for the menu, or Q to exit.");
     } else if (mode == GAME_MODE_INVENTORY) {
         puts("Use N/P to select, V to inspect, U to use, F to equip, "
              "O for equipment, M to return, or Q to exit.");
@@ -665,6 +667,55 @@ void ui_show_invalid_action(GameMode mode)
         puts("Use N/P to select a choice, T to confirm, or M to return.");
     } else if (mode == GAME_MODE_QUEST_LOG) {
         puts("Use N/P to select a quest or M to return.");
+    } else if (mode == GAME_MODE_SAVE_LOAD) {
+        puts("Use H to save, L to load, M to return, or Q to exit.");
+    }
+}
+
+void ui_show_save_load_screen(void)
+{
+    puts("");
+    puts("=== SAVE / LOAD ===");
+    printf("Save file: %s\n", SAVE_FILE_PATH);
+    puts("H: save  L: load  M: return to exploration  Q: exit");
+}
+
+void ui_show_save_result(SaveResult result)
+{
+    switch (result) {
+    case SAVE_RESULT_OK:
+        puts("Save operation completed successfully.");
+        break;
+    case SAVE_RESULT_INVALID_ARGUMENT:
+        puts("Invalid save operation.");
+        break;
+    case SAVE_RESULT_ACTIVE_COMBAT:
+        puts("Saving and loading are unavailable during active combat.");
+        break;
+    case SAVE_RESULT_INVALID_STATE:
+        puts("The current game state cannot be saved.");
+        break;
+    case SAVE_RESULT_FILE_NOT_FOUND:
+        puts("The save file was not found.");
+        break;
+    case SAVE_RESULT_FILE_READ_ERROR:
+        puts("The save file could not be read.");
+        break;
+    case SAVE_RESULT_FILE_WRITE_ERROR:
+        puts("The save file could not be written or replaced.");
+        break;
+    case SAVE_RESULT_UNSUPPORTED_VERSION:
+        puts("The save format version is not supported.");
+        break;
+    case SAVE_RESULT_MALFORMED_SAVE:
+        puts("The save file is malformed.");
+        break;
+    case SAVE_RESULT_VALIDATION_FAILED:
+        puts("The save file contains invalid game state.");
+        break;
+    case SAVE_RESULT_BACKUP_RECOVERY_FAILED:
+        puts("The primary save and backup are missing or invalid.");
+        break;
     }
 }
 

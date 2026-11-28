@@ -1,0 +1,76 @@
+# LAIN Save Format
+
+Save format version: **1**
+
+The primary save is `saves/save_01.sav`. The default backup is
+`saves/save_01.bak`, and the temporary write file is
+`saves/save_01.tmp`.
+
+## Encoding
+
+Files use readable C-compatible text with one `KEY=VALUE` field per line.
+Numeric values are decimal integers or decimal unsigned integers. Lines,
+unknown keys, duplicate keys, missing keys, malformed lines, and integer
+values outside the destination range are rejected. The loader uses bounded
+input buffers and does not use `atoi()`.
+
+## Required fields
+
+- `SIGNATURE=LAIN_SAVE`
+- `VERSION=1`
+- `PLAYER_NAME`: non-empty player name, at most 31 characters.
+- `PLAYER_CURRENT_HP`
+- `PLAYER_CURRENT_ENERGY`
+- `PLAYER_LEVEL`
+- `PLAYER_EXPERIENCE`
+- `BASE_MAX_HP`
+- `BASE_MAX_ENERGY`
+- `BASE_ATTACK`
+- `BASE_DEFENSE`
+- `WORLD_MAP_ID`: stable value in `MAP_RESIDENTIAL_DISTRICT` through
+  `MAP_DISTORTED_REALITY`.
+- `WORLD_POSITION_X`
+- `WORLD_POSITION_Y`
+- `WORLD_EVENT_<id>`: one field for every world-event ID. Values are 0 or 1.
+- `WORLD_OBJECT_<id>_DISCOVERED`: one field for every object ID.
+- `WORLD_OBJECT_<id>_INTERACTED`: one field for every object ID.
+- `INVENTORY_SLOT_COUNT`: 0 through 20.
+- `INVENTORY_SLOT_<index>_ITEM`: item ID for index 0 through 19. Use 0 for
+  an empty slot.
+- `INVENTORY_SLOT_<index>_QUANTITY`: item quantity for index 0 through 19.
+- `EQUIPMENT_BODY`
+- `EQUIPMENT_ACCESSORY`
+- `EQUIPMENT_HANDS`: stable item IDs or 0 for empty.
+- `NARRATIVE_INSTABILITY`: integer from 0 through 100.
+- `STORY_FLAGS`: unsigned 64-bit bit mask containing only known story flag
+  bits.
+- `KNOWN_FACTS`: unsigned 64-bit bit mask containing only known story fact
+  bits.
+- `QUEST_<id>_STATUS`: inactive, active, completed, or failed.
+- `QUEST_<id>_STAGE`: completed objective stage.
+- `QUEST_<id>_REWARD`: 0 or 1 for whether the quest reward was issued.
+
+## Validation
+
+The loader parses every field into a temporary `SaveData`, then validates the
+candidate with the existing world, inventory, equipment, combat-player,
+narrative, and story validation functions. A load succeeds only if every
+required field is present and the complete persistent state is valid.
+Unrecognized field names, duplicate fields, invalid IDs, unknown story bits,
+malformed numbers, out-of-range coordinates, invalid quest combinations,
+and unsafe numeric conversions are rejected.
+
+A failed load never applies a partial persistent state to `GameState`.
+Combat and UI state are never serialized.
+
+## Safe replacement and recovery
+
+Saving writes and flushes a `.tmp` file, closes it, reads it back through
+the strict parser, and validates it. If the primary save exists, it is moved
+to `.bak` before the completed temporary file replaces the primary. If
+replacement fails, the previous save is moved back to the primary name.
+Temporary files are cleaned up after a failed write.
+
+Loading validates the primary save first. If it is missing or invalid, the
+loader validates the backup with the same parser. An invalid backup is
+never applied.

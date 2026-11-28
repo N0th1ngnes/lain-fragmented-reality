@@ -1,6 +1,6 @@
 # LAIN — FRAGMENTED REALITY: Development Tasks
 
-Phases 1 through 6 are complete after verified Windows builds and automated tests. Phases 7 and 8 remain **Not started**. Implemented gameplay includes grid exploration, map interactions, inventory, consumables, equipment, turn-based combat, abilities, level progression, narrative quests, dialogue, instability, and the story ending.
+Phases 1 through 7 are complete after verified Windows builds and automated tests. Phase 8 remains **Not started**. Implemented gameplay includes grid exploration, map interactions, inventory, consumables, equipment, turn-based combat, abilities, level progression, narrative quests, dialogue, instability, the story ending, and versioned text save/load.
 
 ## Status Legend
 
@@ -86,20 +86,20 @@ Phases 1 through 6 are complete after verified Windows builds and automated test
 - [x] Connect world events, dialogue, combat victories, encounters, and quest progress through game orchestration.
 - [x] Write an original story culminating in the one-time ending after Cybernetic Lain is defeated.
 
-**Completion check:** Passed. Dialogue consequences, quest progression and rewards, event/combat fact recording, Wired Phantom and final encounter gates, and the ending are covered by the Windows automated test suite. Instability bands are Stable (0–24), Unstable (25–49), Distorted (50–74), and Critical (75–100). Linux support and Save/Load remain unverified or unimplemented and are tracked in later phases.
+**Completion check:** Passed. Dialogue consequences, quest progression and rewards, event/combat fact recording, Wired Phantom and final encounter gates, and the ending are covered by the Windows automated test suite. Instability bands are Stable (0–24), Unstable (25–49), Distorted (50–74), and Critical (75–100). Linux support remains unverified; Save/Load is implemented and tracked in Phase 7.
 
 ## Phase 7 — Versioned Text Save and Load
 
-**Status: Not started**
+**Status: Done**
 
-- [ ] Define and document the versioned, readable save format.
-- [ ] Implement `save_data_capture` to build a temporary `SaveData` snapshot from `GameState`.
-- [ ] Implement strict parsing and validation into a temporary candidate, then `save_data_apply` to restore validated persistent state.
-- [ ] Reject duplicate or missing required keys, unknown IDs, out-of-range values, unsupported versions, and overlong or malformed lines.
-- [ ] Write to a temporary file and replace the previous save only after a complete successful write and close.
-- [ ] Add tests for round trips, missing/corrupt files, invalid records, and write failures.
+- [x] Define and document the versioned, readable save format.
+- [x] Capture a temporary `SaveData` snapshot from `GameState` and apply it transactionally.
+- [x] Implement strict parsing and validation into a temporary candidate.
+- [x] Reject duplicate or missing required keys, unknown IDs, out-of-range values, unsupported versions, and overlong or malformed lines.
+- [x] Write to a temporary file and replace the previous save only after a complete successful write and close.
+- [x] Add tests for round trips, missing/corrupt files, invalid records, backup recovery, and combat rejection.
 
-**Completion check:** Valid data round-trips; invalid data never partially changes the active game; a failed write preserves the previous valid save.
+**Completion check:** Passed. Format version 1 round-trips are covered by `test_save.exe`; malformed and missing fields are rejected transactionally, primary/backup recovery is tested, and active combat rejects save/load operations.
 
 ## Phase 8 — Integration, Documentation, and Linux Verification
 
