@@ -103,21 +103,37 @@ Phases 1 through 7 are complete after verified Windows builds and automated test
 
 ## Phase 8 — Integration, Documentation, and Linux Verification
 
-**Status: Not started**
+**Status: In progress**
 
-- [ ] Run the documented Windows build and all focused tests with MinGW-w64 GCC.
-- [ ] Review error reporting, input restoration, and save/load behavior.
-- [ ] Check that README and technical documentation are written in English.
+- [x] Run the documented Windows build and all focused tests with MinGW-w64 GCC.
+- [x] Add platform-specific input initialization and terminal restoration interfaces.
+- [x] Implement the Linux POSIX input backend and platform-aware Makefile.
+- [x] Review error reporting, input restoration, and save/load behavior.
+- [x] Check that README and technical documentation are written in English.
 - [ ] Build and test with GCC in a separate Linux environment.
 
 **Completion check:** Windows checks pass first; Linux GCC is verified separately without adding external dependencies.
 
 ## Optional Phase 9 — Echo Save
 
-**Status: Not started — deferred until normal Save/Load is reliable**
+**Status: Done**
 
-- [ ] Specify a separate versioned file containing only intentional persistent story flags.
-- [ ] Implement bounded, validated reads and writes independent of the main save.
-- [ ] Add tests showing Echo Save failures do not corrupt or block normal saves.
+- [x] Specify a separate versioned file containing only intentional persistent story flags.
+- [x] Implement bounded, validated reads and writes independent of the main save.
+- [x] Add tests showing Echo Save failures do not corrupt or block normal saves.
 
 **Completion check:** Echo state is deterministic, isolated from the main save, and covered by focused tests.
+
+## Phase 10 — Multiple Save Slots and Save Management
+
+**Status: Done**
+
+- [x] Implement 5 independent save slots (`saves/save_%02u.sav`, slots 1–5) with separate primary/backup/temp files.
+- [x] Add slot-selection interface in the Save/Load screen with N/P navigation and slot status display (Empty/Occupied/Recoverable/Corrupted).
+- [x] Implement slot deletion with confirmation (X to select, T to confirm, M to cancel) that removes all three slot files.
+- [x] Review Echo Save integration: shared across all slots, persists narrative flags across timelines, survives normal save deletion.
+- [x] Add comprehensive multi-slot tests covering: save/load all 5 slots, independent overwrite, empty/corrupted handling, backup recovery per slot, slot deletion (empty and occupied), deletion preserves other slots, Echo Save shared across slots, Echo Save survives normal save deletion, failed operations preserve state, slot info recoverable/corrupted, combat rejection.
+- [x] Update documentation: README.md (controls, save/load description), TASKS.md (this entry), docs/save-format.md (slot naming), docs/echo-save-format.md (if needed).
+- [x] Verify with `mingw32-make clean all test` and `git diff --check`.
+
+**Completion check:** All 12 test suites pass on Windows with MinGW-w64 GCC, C11 warnings enabled. Save slots are independent, Echo Save is shared, and the UI supports full slot management.

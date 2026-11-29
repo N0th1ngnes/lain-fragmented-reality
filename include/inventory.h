@@ -2,9 +2,10 @@
 #define LAIN_INVENTORY_H
 
 #include <stdbool.h>
-#include <stddef.h>
 
 #include "game_types.h"
+
+// equipment stats
 
 typedef struct {
     int max_hp;
@@ -12,6 +13,8 @@ typedef struct {
     int attack;
     int defense;
 } EquipmentBonuses;
+
+// whole item definition
 
 typedef struct {
     ItemId id;
@@ -25,6 +28,8 @@ typedef struct {
     EquipmentSlot equipment_slot;
     EquipmentBonuses bonuses;
 } ItemDefinition;
+
+// when you interact with items in inventory, you get those messages
 
 typedef enum {
     INVENTORY_RESULT_OK,
@@ -43,6 +48,8 @@ typedef enum {
     INVENTORY_RESULT_INVALID_PLAYER,
     INVENTORY_RESULT_ATTRIBUTE_OVERFLOW
 } InventoryResult;
+
+// for managing items
 
 const ItemDefinition *item_get_definition(ItemId id);
 const char *item_category_name(ItemCategory category);

@@ -3,6 +3,8 @@
 
 #include "game_types.h"
 
+// is different quests
+
 #define STORY_FLAG_ARCHIVE_SEARCH_ACCEPTED (UINT64_C(1) << 0)
 #define STORY_FLAG_ARCHIVE_ERASED (UINT64_C(1) << 1)
 #define STORY_FLAG_SIGNAL_REPAIRED (UINT64_C(1) << 2)
@@ -31,7 +33,8 @@
 #define STORY_FACT_DISTORTED_HUMAN_DEFEATED (UINT64_C(1) << 7)
 #define STORY_FACT_CYBERNETIC_LAIN_DEFEATED (UINT64_C(1) << 8)
 
-/* Values are stable bit positions in NarrativeState. */
+// what we made from whole story
+
 typedef enum {
     STORY_FACT_ID_RESIDENTIAL_TRACE = 0,
     STORY_FACT_ID_ABANDONED_ARRIVAL = 1,
@@ -58,17 +61,20 @@ typedef enum {
 #define QUEST_UNKNOWN_MESSAGE_OBJECTIVE_COUNT 3U
 #define STORY_INSTABILITY_WIRED_PULSE 75U
 
+// and that is to list story completion 
+
 typedef struct {
     QuestId id;
     const char *title;
     const char *description;
     QuestStatus status;
     uint8_t stage;
-    /* Fact-gated stages; reward claiming is the completion interaction. */
     uint8_t objective_count;
     const char *current_objective;
     bool ready_to_complete;
 } QuestView;
+
+// npcs are terminals mostly
 
 typedef enum {
     NPC_NONE = 0,
@@ -78,6 +84,8 @@ typedef enum {
     NPC_COUNT = 4
 } NpcId;
 
+// dialogs for previous typedef
+
 typedef enum {
     DIALOGUE_NONE = 0,
     DIALOGUE_ARCHIVE_TERMINAL = 1,
@@ -85,6 +93,8 @@ typedef enum {
     DIALOGUE_UNKNOWN_MESSAGE = 3,
     DIALOGUE_COUNT = 4
 } DialogueId;
+
+// some terminals will have choices
 
 typedef enum {
     DIALOGUE_CHOICE_NONE = 0,
@@ -95,6 +105,8 @@ typedef enum {
     DIALOGUE_CHOICE_PRESERVE_MESSAGE = 5,
     DIALOGUE_CHOICE_COUNT = 6
 } DialogueChoiceId;
+
+// reactions on quests
 
 typedef enum {
     STORY_RESULT_OK = 0,
@@ -108,10 +120,14 @@ typedef enum {
     STORY_RESULT_ALREADY_COMPLETED
 } StoryResult;
 
+// for dialogue window
+
 typedef struct {
     DialogueChoiceId id;
     const char *text;
 } DialogueChoiceView;
+
+// dialogue window
 
 typedef struct {
     DialogueId id;
@@ -121,6 +137,8 @@ typedef struct {
     const DialogueChoiceView *choices;
     size_t choice_count;
 } DialogueView;
+
+// ending 
 
 typedef struct {
     const char *title;
@@ -132,6 +150,8 @@ typedef struct {
     const char *erasure;
 } StoryEndingView;
 
+// is echo mechanic
+
 typedef enum {
     GLITCH_BAND_INVALID = -1,
     GLITCH_BAND_STABLE = 0,
@@ -140,6 +160,8 @@ typedef enum {
     GLITCH_BAND_CRITICAL,
     GLITCH_BAND_COUNT
 } GlitchBand;
+
+// whole story managing
 
 bool story_initialize(NarrativeState *narrative);
 bool story_validate(const NarrativeState *narrative);
@@ -152,6 +174,9 @@ bool story_get_quest_view(const PersistentState *persistent, QuestId quest,
                           QuestView *view);
 StoryResult story_get_dialogue_view(const PersistentState *state,
                                     DialogueId dialogue, DialogueView *view);
+StoryResult story_get_dialogue_view_with_echo(
+    const PersistentState *state, const EchoState *echo,
+    DialogueId dialogue, DialogueView *view);
 StoryResult story_apply_dialogue_choice(PersistentState *state,
                                         DialogueId dialogue,
                                         DialogueChoiceId choice);

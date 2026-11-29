@@ -13,6 +13,8 @@ typedef enum {
     ENEMY_BEHAVIOR_COUNT
 } EnemyBehavior;
 
+// is our different enemies
+
 typedef struct {
     EnemyId id;
     const char *name;
@@ -25,6 +27,8 @@ typedef struct {
     EnemyBehavior behavior;
 } EnemyDefinition;
 
+// what exactly ability does
+
 typedef enum {
     ABILITY_EFFECT_DAMAGE,
     ABILITY_EFFECT_DEFENSE,
@@ -32,6 +36,8 @@ typedef enum {
     ABILITY_EFFECT_WEAKEN,
     ABILITY_EFFECT_COUNT
 } AbilityEffect;
+
+// ability definition
 
 typedef struct {
     AbilityId id;
@@ -43,6 +49,8 @@ typedef struct {
     unsigned int duration;
     bool targets_enemy;
 } AbilityDefinition;
+
+// game reaction on our actions
 
 typedef enum {
     COMBAT_RESULT_OK,
@@ -58,6 +66,8 @@ typedef enum {
     COMBAT_RESULT_CANNOT_ESCAPE,
     COMBAT_RESULT_OVERFLOW
 } CombatResult;
+
+// here we just define functions to write them at /lain/src/combat.c
 
 const EnemyDefinition *combat_get_enemy_definition(EnemyId id);
 const AbilityDefinition *combat_get_ability_definition(AbilityId id);
@@ -79,7 +89,7 @@ CombatResult combat_use_ability(CombatState *combat, PlayerState *player,
  * Call only after an external player action (such as a successful inventory
  * consumable use) has succeeded. It requires a valid active encounter, no
  * existing pending turn, and a living player with valid effective attributes.
- * It registers one pending enemy turn; it does not apply the external action
+ * It registers one pending enemy turn and doesn't apply the external action
  * or duplicate inventory logic.
  */
 CombatResult combat_register_successful_player_action(

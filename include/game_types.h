@@ -2,7 +2,6 @@
 #define LAIN_GAME_TYPES_H
 
 #include <stdbool.h>
-#include <stddef.h>
 #include <stdint.h>
 
 #define PLAYER_NAME_CAPACITY 32
@@ -10,10 +9,14 @@
 #define ITEM_MAX_STACK 99
 #define PLAYER_LEVEL_MAX 5
 
+// where are we on map
+
 typedef struct {
     int x;
     int y;
 } Position;
+
+// just mc ( main character ) stats
 
 typedef struct {
     int max_hp;
@@ -24,6 +27,8 @@ typedef struct {
 
 typedef BaseAttributes EffectiveAttributes;
 
+// current stats of mc
+
 typedef struct {
     char name[PLAYER_NAME_CAPACITY];
     BaseAttributes base_attributes;
@@ -32,6 +37,8 @@ typedef struct {
     unsigned int level;
     uint32_t experience;
 } PlayerState;
+
+// is all my enemies listed, none is non-enemy place at map
 
 typedef enum {
     ENEMY_NONE = 0,
@@ -44,6 +51,8 @@ typedef enum {
     ENEMY_COUNT
 } EnemyId;
 
+//  list of abilities as well
+
 typedef enum {
     ABILITY_NONE = 0,
     ABILITY_SIGNAL_PULSE,
@@ -53,6 +62,8 @@ typedef enum {
     ABILITY_REALITY_DISTORTION,
     ABILITY_COUNT
 } AbilityId;
+
+// all the items you can get in game
 
 typedef enum {
     ITEM_NONE = 0,
@@ -74,12 +85,16 @@ typedef enum {
     ITEM_COUNT
 } ItemId;
 
+// it's for inventory so i can more easily manage them later
+
 typedef enum {
     ITEM_CATEGORY_CONSUMABLE,
     ITEM_CATEGORY_EQUIPMENT,
     ITEM_CATEGORY_DATA,
     ITEM_CATEGORY_COUNT
 } ItemCategory;
+
+// for mc to have equipment,i've implemented just 3 slots
 
 typedef enum {
     EQUIPMENT_SLOT_NONE = -1,
@@ -89,21 +104,27 @@ typedef enum {
     EQUIPMENT_SLOT_COUNT
 } EquipmentSlot;
 
+// how much of item we have in inventory
+
 typedef struct {
     ItemId item_id;
     size_t quantity;
 } InventorySlot;
+
+// like how much slots we have right now
 
 typedef struct {
     InventorySlot slots[INVENTORY_SLOT_CAPACITY];
     size_t slot_count;
 } InventoryState;
 
+// which equipment we wear rn
+
 typedef struct {
     ItemId item_ids[EQUIPMENT_SLOT_COUNT];
 } EquipmentState;
 
-
+// locations 
 
 typedef enum {
     MAP_INVALID = -1,
@@ -115,6 +136,8 @@ typedef enum {
     MAP_COUNT
 } MapId;
 
+// zones
+
 typedef enum {
     ZONE_INVALID = -1,
     ZONE_RESIDENTIAL_DISTRICT = 0,
@@ -125,6 +148,8 @@ typedef enum {
     ZONE_COUNT
 } ZoneId;
 
+// those are terminals at every location
+
 typedef enum {
     WORLD_OBJECT_NONE = 0,
     WORLD_OBJECT_RESIDENTIAL_TERMINAL,
@@ -134,6 +159,8 @@ typedef enum {
     WORLD_OBJECT_DISTORTED_TERMINAL,
     WORLD_OBJECT_COUNT
 } WorldObjectId;
+
+// events caused by terminals
 
 typedef enum {
     WORLD_EVENT_NONE = 0,
@@ -147,6 +174,8 @@ typedef enum {
     WORLD_EVENT_COUNT
 } WorldEventId;
 
+// it helps for saves
+
 typedef struct {
     MapId current_map;
     Position position;
@@ -155,6 +184,8 @@ typedef struct {
     bool interacted_objects[WORLD_OBJECT_COUNT];
 } WorldState;
 
+// actually helps with saves too, but also i've made quest track menu as well
+
 typedef enum {
     QUEST_NONE = 0,
     QUEST_LOST_MEMORY = 1,
@@ -162,6 +193,8 @@ typedef enum {
     QUEST_UNKNOWN_MESSAGE = 3,
     QUEST_COUNT = 4
 } QuestId;
+
+// for quest menu so you can see which quests you've completed
 
 typedef enum {
     QUEST_STATUS_INACTIVE = 0,
@@ -184,6 +217,14 @@ typedef struct {
     QuestState quests[QUEST_COUNT];
 } NarrativeState;
 
+// for echo mechanic
+
+typedef struct {
+    uint64_t memories;
+} EchoState;
+
+// current game state ( for saves mostly )
+
 typedef struct {
     PlayerState player;
     WorldState world;
@@ -191,6 +232,8 @@ typedef struct {
     EquipmentState equipment;
     NarrativeState narrative;
 } PersistentState;
+
+// for different game windows
 
 typedef enum {
     GAME_MODE_MAIN_MENU,
@@ -205,6 +248,8 @@ typedef enum {
     GAME_MODE_QUEST_LOG,
     GAME_MODE_SAVE_LOAD
 } GameMode;
+
+// all inputs game provides
 
 typedef enum {
     INPUT_ACTION_INVALID,
@@ -235,6 +280,8 @@ typedef enum {
     INPUT_ACTION_LOAD_GAME
 } InputAction;
 
+//  how encounter ended
+
 typedef enum {
     COMBAT_OUTCOME_NOT_STARTED,
     COMBAT_OUTCOME_ACTIVE,
@@ -242,6 +289,8 @@ typedef enum {
     COMBAT_OUTCOME_DEFEAT,
     COMBAT_OUTCOME_ESCAPED
 } CombatOutcome;
+
+// those are for combat system
 
 typedef struct {
     EnemyId enemy_id;
@@ -268,10 +317,13 @@ typedef struct {
     unsigned int enemy_turn_count;
 } CombatState;
 
+// just game state
+
 typedef struct {
     GameMode mode;
     PersistentState persistent;
     CombatState combat;
+    EchoState echo;
 } GameState;
 
 #endif

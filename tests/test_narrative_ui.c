@@ -218,7 +218,8 @@ int main(void)
 
     before_screens = game.persistent;
     assert(ui_show_dialogue_screen(
-               &game.persistent, DIALOGUE_ARCHIVE_TERMINAL,
+               &game.persistent, &game.echo,
+               DIALOGUE_ARCHIVE_TERMINAL,
                0, &dialogue_view) == STORY_RESULT_OK);
     ui_show_quest_log(&game.persistent, 0);
     assert(persistent_states_equal(&game.persistent,

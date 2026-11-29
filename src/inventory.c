@@ -1,3 +1,5 @@
+// All functions and structures explained in corrisponding header file !!!
+
 #include <limits.h>
 
 #include "inventory.h"

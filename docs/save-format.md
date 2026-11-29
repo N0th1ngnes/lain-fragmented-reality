@@ -2,9 +2,15 @@
 
 Save format version: **1**
 
-The primary save is `saves/save_01.sav`. The default backup is
-`saves/save_01.bak`, and the temporary write file is
-`saves/save_01.tmp`.
+Five independent save slots are supported, named `saves/save_%02u.sav` (slots 1–5). Each slot has its own primary file, backup (`.bak`), and temporary write file (`.tmp`):
+
+- Slot 1: `saves/save_01.sav` (primary), `saves/save_01.bak` (backup), `saves/save_01.tmp` (temp)
+- Slot 2: `saves/save_02.sav`, `saves/save_02.bak`, `saves/save_02.tmp`
+- Slot 3: `saves/save_03.sav`, `saves/save_03.bak`, `saves/save_03.tmp`
+- Slot 4: `saves/save_04.sav`, `saves/save_04.bak`, `saves/save_04.tmp`
+- Slot 5: `saves/save_05.sav`, `saves/save_05.bak`, `saves/save_05.tmp`
+
+All slots share the same file format and validation rules.
 
 ## Encoding
 

@@ -1,6 +1,9 @@
+// All functions and structures explained in corrisponding header file !!!
+
 #include "story.h"
 
 #include "combat.h"
+#include "echo_save.h"
 #include "inventory.h"
 #include "world.h"
 
@@ -643,6 +646,17 @@ StoryResult story_get_dialogue_view(const PersistentState *state,
 
     text = definition->text;
     if (dialogue == DIALOGUE_ARCHIVE_TERMINAL &&
+        (state->narrative.story_flags &
+         STORY_FLAG_ARCHIVE_SEARCH_ACCEPTED) != 0) {
+        text = "Echo recognition: the archive remembers that you chose to "
+               "search it, even when this timeline has loaded an earlier "
+               "record.";
+    } else if (dialogue == DIALOGUE_ARCHIVE_TERMINAL &&
+               (state->narrative.story_flags &
+                STORY_FLAG_ARCHIVE_ERASED) != 0) {
+        text = "Echo recognition: another timeline erased this archive "
+               "trace, and the terminal still acknowledges that boundary.";
+    } else if (dialogue == DIALOGUE_ARCHIVE_TERMINAL &&
         (state->narrative.known_facts &
          STORY_FACT_STATIC_FRAGMENT_DEFEATED) != 0) {
         text = "The same source marker appears in every hostile signal. "
@@ -650,10 +664,25 @@ StoryResult story_get_dialogue_view(const PersistentState *state,
                "random.";
     } else if (dialogue == DIALOGUE_RELAY_TERMINAL &&
                (state->narrative.story_flags &
+                STORY_FLAG_SIGNAL_REPAIRED) != 0) {
+        text = "Echo recognition: the relay remembers that you restored it "
+               "in another timeline, although this save remains unchanged.";
+    } else if (dialogue == DIALOGUE_RELAY_TERMINAL &&
+               (state->narrative.story_flags &
                 STORY_FLAG_WIRED_PHANTOM_DEFEATED) != 0) {
         text = "The Phantom guarded a reconstruction built from your "
                "fragments. It was keeping the copy from reaching the "
                "surface before it was complete.";
+    } else if (dialogue == DIALOGUE_UNKNOWN_MESSAGE &&
+               (state->narrative.story_flags &
+                STORY_FLAG_MESSAGE_DECODED) != 0) {
+        text = "Echo recognition: the message remembers being decoded in "
+               "another timeline. This save can still make its own choice.";
+    } else if (dialogue == DIALOGUE_UNKNOWN_MESSAGE &&
+               (state->narrative.story_flags &
+                STORY_FLAG_MESSAGE_PRESERVED) != 0) {
+        text = "Echo recognition: the preserved message remains present "
+               "across timelines, even though this save has not opened it.";
     } else if (dialogue == DIALOGUE_UNKNOWN_MESSAGE &&
                (state->narrative.known_facts &
                 STORY_FACT_DISTORTED_HUMAN_DEFEATED) != 0) {
@@ -679,6 +708,50 @@ StoryResult story_get_dialogue_view(const PersistentState *state,
         choices_available ? definition->choice_count : 0
     };
     *view = candidate;
+    return STORY_RESULT_OK;
+}
+
+StoryResult story_get_dialogue_view_with_echo(
+    const PersistentState *state, const EchoState *echo,
+    DialogueId dialogue, DialogueView *view)
+{
+    StoryResult result;
+
+    if (echo == NULL ||
+        (echo->memories & ~ECHO_MEMORIES_KNOWN_MASK) != 0) {
+        return STORY_RESULT_INVALID_ARGUMENT;
+    }
+    result = story_get_dialogue_view(state, dialogue, view);
+    if (result != STORY_RESULT_OK) {
+        return result;
+    }
+
+    if (dialogue == DIALOGUE_ARCHIVE_TERMINAL &&
+        (echo->memories & ECHO_MEMORY_ARCHIVE_SEARCH) != 0) {
+        view->text =
+            "The archive recognizes your earlier search. The memory "
+            "belongs to another timeline; this record remains unchanged.";
+    } else if (dialogue == DIALOGUE_ARCHIVE_TERMINAL &&
+               (echo->memories & ECHO_MEMORY_ARCHIVE_ERASED) != 0) {
+        view->text =
+            "The archive remembers a boundary you chose elsewhere. Its "
+            "trace is still available in this timeline.";
+    } else if (dialogue == DIALOGUE_RELAY_TERMINAL &&
+               (echo->memories & ECHO_MEMORY_SIGNAL_REPAIRED) != 0) {
+        view->text =
+            "The relay remembers being restored in another timeline. "
+            "This world still needs its own repair.";
+    } else if (dialogue == DIALOGUE_UNKNOWN_MESSAGE &&
+               (echo->memories & ECHO_MEMORY_MESSAGE_DECODED) != 0) {
+        view->text =
+            "The message remembers being decoded elsewhere. This "
+            "timeline can still choose whether to open it.";
+    } else if (dialogue == DIALOGUE_UNKNOWN_MESSAGE &&
+               (echo->memories & ECHO_MEMORY_MESSAGE_PRESERVED) != 0) {
+        view->text =
+            "The message remembers being preserved elsewhere. Its "
+            "presence does not decide what this timeline will do.";
+    }
     return STORY_RESULT_OK;
 }
 

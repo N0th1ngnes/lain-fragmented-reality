@@ -8,6 +8,8 @@
 
 #define WORLD_ACTION_MAX_TOUCHED_TILES 2
 
+// all i have on map
+
 typedef enum {
     TILE_FLOOR,
     TILE_WALL,
@@ -15,12 +17,16 @@ typedef enum {
     TILE_TYPE_COUNT
 } TileType;
 
+// where we go
+
 typedef enum {
     DIRECTION_NORTH,
     DIRECTION_EAST,
     DIRECTION_SOUTH,
     DIRECTION_WEST
 } Direction;
+
+// name says everything
 
 typedef enum {
     WORLD_EVENT_ONE_TIME,
@@ -48,11 +54,8 @@ typedef struct {
     Position destination;
 } MapTransitionDefinition;
 
-/*
- * Array-length contracts: terrain contains at least tile_count elements;
- * objects, events, and transitions contain at least object_count, event_count,
- * and transition_count elements respectively when those counts are nonzero.
- */
+ // concrete map
+
 typedef struct {
     MapId id;
     ZoneId zone;
@@ -69,6 +72,8 @@ typedef struct {
     size_t transition_count;
 } MapDefinition;
 
+// world action results
+
 typedef enum {
     WORLD_ACTION_MOVED,
     WORLD_ACTION_TRANSITIONED,
@@ -78,6 +83,8 @@ typedef enum {
     WORLD_ACTION_ALREADY_USED,
     WORLD_ACTION_INVALID_STATE
 } WorldActionStatus;
+
+// while walking if not successed
 
 typedef enum {
     WORLD_FAILURE_NONE,
@@ -90,6 +97,8 @@ typedef enum {
     WORLD_FAILURE_INVALID_EVENT,
     WORLD_FAILURE_INVALID_OBJECT
 } WorldActionFailure;
+
+// while walking if successed
 
 typedef struct {
     WorldActionStatus status;
@@ -104,6 +113,8 @@ typedef struct {
     MapId destination_map;
     ZoneId destination_zone;
 } WorldActionResult;
+
+// world managing methods
 
 bool world_init(WorldState *world);
 const MapDefinition *world_get_map(MapId id);

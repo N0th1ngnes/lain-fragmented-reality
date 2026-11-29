@@ -11,5 +11,9 @@
 *.pdb
 *.ilk
 
+# Echo Save temporary and backup files
+saves/echo_01.tmp
+saves/echo_01.bak
+
 # VS Code local settings
 .vscode/

@@ -1,3 +1,5 @@
+// All functions and structures explained in corrisponding header file !!!
+
 #include <inttypes.h>
 #include <stdio.h>
 
@@ -398,6 +400,7 @@ static const char *story_result_message(StoryResult result)
 }
 
 StoryResult ui_show_dialogue_screen(const PersistentState *persistent,
+                                    const EchoState *echo,
                                     DialogueId dialogue, size_t selection,
                                     DialogueView *view)
 {
@@ -408,7 +411,8 @@ StoryResult ui_show_dialogue_screen(const PersistentState *persistent,
         return STORY_RESULT_INVALID_ARGUMENT;
     }
 
-    result = story_get_dialogue_view(persistent, dialogue, view);
+    result = story_get_dialogue_view_with_echo(
+        persistent, echo, dialogue, view);
     if (result != STORY_RESULT_OK) {
         puts(story_result_message(result));
         return result;
@@ -672,12 +676,57 @@ void ui_show_invalid_action(GameMode mode)
     }
 }
 
-void ui_show_save_load_screen(void)
+static const char *save_slot_status_name(SaveSlotStatus status)
+{
+    switch (status) {
+    case SAVE_SLOT_EMPTY:
+        return "Empty";
+    case SAVE_SLOT_OCCUPIED:
+        return "Occupied";
+    case SAVE_SLOT_RECOVERABLE:
+        return "Recoverable from backup";
+    case SAVE_SLOT_CORRUPTED:
+        return "Corrupted";
+    }
+    return "Unavailable";
+}
+
+void ui_show_save_load_screen(const SaveSlotInfo slots[SAVE_SLOT_COUNT],
+                              size_t selection, SaveSlotPrompt prompt)
 {
     puts("");
-    puts("=== SAVE / LOAD ===");
-    printf("Save file: %s\n", SAVE_FILE_PATH);
-    puts("H: save  L: load  M: return to exploration  Q: exit");
+    puts("=== SAVE SLOTS ===");
+    if (slots == NULL || selection >= SAVE_SLOT_COUNT) {
+        puts("Save slot information is unavailable.");
+        return;
+    }
+    for (size_t i = 0; i < SAVE_SLOT_COUNT; ++i) {
+        const SaveSlotInfo *slot = &slots[i];
+
+        printf("%c Slot %zu: %s",
+               i == selection ? '>' : ' ', i + 1,
+               save_slot_status_name(slot->status));
+        if (slot->status == SAVE_SLOT_OCCUPIED ||
+            slot->status == SAVE_SLOT_RECOVERABLE) {
+            const MapDefinition *map = world_get_map(slot->location);
+            const char *location =
+                map == NULL ? "Unknown" : world_zone_name(map->zone);
+
+            printf(" | %.*s | Level %u | %s",
+                   PLAYER_NAME_CAPACITY, slot->player_name, slot->level,
+                   location == NULL ? "Unknown" : location);
+        }
+        putchar('\n');
+    }
+    if (prompt == SAVE_SLOT_PROMPT_OVERWRITE) {
+        puts("Overwrite this slot? T: confirm  M: cancel");
+    } else if (prompt == SAVE_SLOT_PROMPT_DELETE) {
+        puts("Delete this slot? T: confirm  M: cancel");
+    } else {
+        puts("N/P: select  H: save/overwrite  L: load  X: delete");
+        puts("M: return to exploration  Q: exit");
+        puts("Overwrite and delete require confirmation with T; M cancels.");
+    }
 }
 
 void ui_show_save_result(SaveResult result)
@@ -715,6 +764,26 @@ void ui_show_save_result(SaveResult result)
         break;
     case SAVE_RESULT_BACKUP_RECOVERY_FAILED:
         puts("The primary save and backup are missing or invalid.");
+        break;
+    }
+}
+
+void ui_show_echo_result(EchoResult result)
+{
+    switch (result) {
+    case ECHO_RESULT_OK:
+        puts("Echo memories recognized.");
+        break;
+    case ECHO_RESULT_MISSING:
+        break;
+    case ECHO_RESULT_INVALID_ARGUMENT:
+    case ECHO_RESULT_FILE_READ_ERROR:
+    case ECHO_RESULT_FILE_WRITE_ERROR:
+    case ECHO_RESULT_UNSUPPORTED_VERSION:
+    case ECHO_RESULT_MALFORMED:
+    case ECHO_RESULT_VALIDATION_FAILED:
+    case ECHO_RESULT_BACKUP_RECOVERY_FAILED:
+        puts("Echo memory unavailable; the normal save was still loaded.");
         break;
     }
 }

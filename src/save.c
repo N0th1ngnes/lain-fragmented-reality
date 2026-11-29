@@ -1,3 +1,5 @@
+// All functions and structures explained in corrisponding header file !!!
+
 #include "save.h"
 
 #include <errno.h>
@@ -605,8 +607,8 @@ bool save_capture(const GameState *game, SaveData *save)
     return true;
 }
 
-static bool derive_auxiliary_path(const char *path, const char *suffix,
-                                  char *auxiliary, size_t auxiliary_size)
+bool save_build_aux_path(const char *path, const char *suffix,
+                         char *auxiliary, size_t auxiliary_size)
 {
     size_t length;
     size_t suffix_length;
@@ -634,6 +636,12 @@ static bool derive_auxiliary_path(const char *path, const char *suffix,
         return true;
     }
     return false;
+}
+
+static bool derive_auxiliary_path(const char *path, const char *suffix,
+                                  char *auxiliary, size_t auxiliary_size)
+{
+    return save_build_aux_path(path, suffix, auxiliary, auxiliary_size);
 }
 
 static bool file_exists(const char *path)
@@ -767,6 +775,151 @@ static SaveResult read_save_candidate(const char *path, SaveData *save)
     return result;
 }
 
+bool save_slot_path(unsigned int slot, char *path, size_t path_size)
+{
+    int written;
+
+    if (slot == 0 || slot > SAVE_SLOT_COUNT || path == NULL ||
+        path_size == 0) {
+        return false;
+    }
+    written = snprintf(path, path_size, "%s/save_%02u.sav",
+                       SAVE_SLOT_DIRECTORY, slot);
+    return written >= 0 && (size_t)written < path_size;
+}
+
+SaveResult save_get_slot_info(unsigned int slot, SaveSlotInfo *info)
+{
+    char path[128];
+    char backup_path[128];
+    SaveData save;
+    SaveResult primary_result;
+    SaveResult backup_result;
+
+    if (info == NULL || !save_slot_path(slot, path, sizeof(path)) ||
+        !derive_auxiliary_path(path, ".bak", backup_path,
+                               sizeof(backup_path))) {
+        return SAVE_RESULT_INVALID_ARGUMENT;
+    }
+
+    *info = (SaveSlotInfo){.status = SAVE_SLOT_EMPTY};
+    primary_result = read_save_candidate(path, &save);
+    if (primary_result == SAVE_RESULT_OK) {
+        info->status = SAVE_SLOT_OCCUPIED;
+    } else {
+        backup_result = read_save_candidate(backup_path, &save);
+        if (backup_result == SAVE_RESULT_OK) {
+            info->status = SAVE_SLOT_RECOVERABLE;
+        } else if (primary_result == SAVE_RESULT_FILE_NOT_FOUND &&
+                   backup_result == SAVE_RESULT_FILE_NOT_FOUND) {
+            return SAVE_RESULT_OK;
+        } else {
+            info->status = SAVE_SLOT_CORRUPTED;
+            return SAVE_RESULT_OK;
+        }
+    }
+
+    (void)snprintf(info->player_name, sizeof(info->player_name), "%s",
+                   save.persistent.player.name);
+    info->level = save.persistent.player.level;
+    info->location = save.persistent.world.current_map;
+    return SAVE_RESULT_OK;
+}
+
+static bool append_suffix(const char *path, const char *suffix,
+                          char *output, size_t output_size)
+{
+    int written;
+
+    if (path == NULL || suffix == NULL || output == NULL ||
+        output_size == 0) {
+        return false;
+    }
+    written = snprintf(output, output_size, "%s%s", path, suffix);
+    return written >= 0 && (size_t)written < output_size;
+}
+
+SaveResult save_delete_slot(unsigned int slot)
+{
+    char path[128];
+    char backup_path[128];
+    char temporary_path[128];
+    char primary_stage[140];
+    char backup_stage[140];
+    char temporary_stage[140];
+    bool has_primary;
+    bool has_backup;
+    bool has_temporary;
+
+    if (!save_slot_path(slot, path, sizeof(path)) ||
+        !derive_auxiliary_path(path, ".bak", backup_path,
+                               sizeof(backup_path)) ||
+        !derive_auxiliary_path(path, ".tmp", temporary_path,
+                               sizeof(temporary_path)) ||
+        !append_suffix(path, ".delete", primary_stage,
+                       sizeof(primary_stage)) ||
+        !append_suffix(backup_path, ".delete", backup_stage,
+                       sizeof(backup_stage)) ||
+        !append_suffix(temporary_path, ".delete", temporary_stage,
+                       sizeof(temporary_stage))) {
+        return SAVE_RESULT_INVALID_ARGUMENT;
+    }
+
+    has_primary = file_exists(path);
+    has_backup = file_exists(backup_path);
+    has_temporary = file_exists(temporary_path);
+    if (!has_primary && !has_backup) {
+        return SAVE_RESULT_FILE_NOT_FOUND;
+    }
+    if (file_exists(primary_stage) || file_exists(backup_stage) ||
+        file_exists(temporary_stage)) {
+        return SAVE_RESULT_FILE_WRITE_ERROR;
+    }
+
+    if (has_primary && rename(path, primary_stage) != 0) {
+        return SAVE_RESULT_FILE_WRITE_ERROR;
+    }
+    if (has_backup && rename(backup_path, backup_stage) != 0) {
+        if (has_primary) {
+            (void)rename(primary_stage, path);
+        }
+        return SAVE_RESULT_FILE_WRITE_ERROR;
+    }
+    if (has_temporary && rename(temporary_path, temporary_stage) != 0) {
+        if (has_backup) {
+            (void)rename(backup_stage, backup_path);
+        }
+        if (has_primary) {
+            (void)rename(primary_stage, path);
+        }
+        return SAVE_RESULT_FILE_WRITE_ERROR;
+    }
+
+    if (has_temporary && remove(temporary_stage) != 0) {
+        if (has_backup) {
+            (void)rename(backup_stage, backup_path);
+        }
+        if (has_primary) {
+            (void)rename(primary_stage, path);
+        }
+        return SAVE_RESULT_FILE_WRITE_ERROR;
+    }
+    if (has_backup && remove(backup_stage) != 0) {
+        if (has_backup) {
+            (void)rename(backup_stage, backup_path);
+        }
+        if (has_primary) {
+            (void)rename(primary_stage, path);
+        }
+        return SAVE_RESULT_FILE_WRITE_ERROR;
+    }
+    if (has_primary && remove(primary_stage) != 0) {
+        (void)rename(primary_stage, path);
+        return SAVE_RESULT_FILE_WRITE_ERROR;
+    }
+    return SAVE_RESULT_OK;
+}
+
 SaveResult save_validate_file(const char *path)
 {
     SaveData save;
@@ -865,6 +1018,10 @@ SaveResult save_load(GameState *game, const char *path)
     if (primary_result != SAVE_RESULT_OK) {
         backup_result = read_save_candidate(backup_path, &save);
         if (backup_result != SAVE_RESULT_OK) {
+            if (primary_result == SAVE_RESULT_FILE_NOT_FOUND &&
+                backup_result == SAVE_RESULT_FILE_NOT_FOUND) {
+                return SAVE_RESULT_FILE_NOT_FOUND;
+            }
             return SAVE_RESULT_BACKUP_RECOVERY_FAILED;
         }
     }

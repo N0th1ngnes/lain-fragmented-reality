@@ -1,3 +1,5 @@
+// All functions and structures explained in corrisponding header file !!!
+
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -9,7 +11,10 @@ int main(void)
 {
     GameState game;
 
-    input_init();
+    if (!input_init()) {
+        fputs("Failed to initialize terminal input.\n", stderr);
+        return EXIT_FAILURE;
+    }
 
     if (!game_init(&game)) {
         input_shutdown();

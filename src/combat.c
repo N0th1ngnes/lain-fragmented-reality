@@ -1,3 +1,5 @@
+// All functions and structures explained in corrisponding header file !!!
+
 #include <limits.h>
 
 #include "combat.h"
@@ -53,6 +55,8 @@ static const AbilityDefinition ability_catalog[] = {
      "Unmake the target with a costly burst.", 25,
      ABILITY_EFFECT_DAMAGE, 48, 0, true}
 };
+
+// exp required for each lvl
 
 static const uint32_t level_thresholds[] = {
     0U, 0U, 100U, 250U, 450U, 700U

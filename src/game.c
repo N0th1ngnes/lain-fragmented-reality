@@ -1,4 +1,7 @@
+// All functions and structures explained in corrisponding header file !!!
+
 #include "game.h"
+#include "echo_save.h"
 #include "input.h"
 #include "inventory.h"
 #include "story.h"
@@ -32,7 +35,12 @@ static bool add_starting_items(InventoryState *inventory)
 static bool start_new_game(GameState *game)
 {
     GameState candidate = {0};
+    EchoState echo = game == NULL ? (EchoState){0} : game->echo;
 
+    if (game == NULL) {
+        return false;
+    }
+    candidate.echo = echo;
     candidate.mode = GAME_MODE_EXPLORATION;
     initialize_player(&candidate.persistent.player);
     if (!world_init(&candidate.persistent.world) ||
@@ -79,6 +87,11 @@ static bool initialize_game_state(GameState *game)
         !story_initialize(&initial.persistent.narrative)) {
         return false;
     }
+#ifndef GAME_TESTING
+    if (echo_save_load(&initial.echo, ECHO_FILE_PATH) != ECHO_RESULT_OK) {
+        initial.echo = (EchoState){0};
+    }
+#endif
 
     *game = initial;
     return true;
@@ -257,6 +270,16 @@ StoryResult game_apply_dialogue_choice(GameState *game, DialogueId dialogue,
     if (!game_state_candidate_valid(&candidate)) {
         return STORY_RESULT_TRANSACTION_FAILED;
     }
+    if (echo_capture_narrative(&candidate.echo,
+                               &candidate.persistent.narrative)) {
+#ifndef GAME_TESTING
+        EchoResult echo_result =
+            echo_save_write(&candidate.echo, ECHO_FILE_PATH);
+        if (echo_result != ECHO_RESULT_OK) {
+            ui_show_echo_result(echo_result);
+        }
+#endif
+    }
 
     *game = candidate;
     combat_result = try_start_story_encounter(game);
@@ -406,6 +429,16 @@ static void claim_combat_reward(GameState *game)
     if (!game_state_candidate_valid(&candidate)) {
         ui_show_combat_action_result(COMBAT_RESULT_INVALID_STATE);
         return;
+    }
+    if (echo_capture_narrative(&candidate.echo,
+                               &candidate.persistent.narrative)) {
+#ifndef GAME_TESTING
+        EchoResult echo_result =
+            echo_save_write(&candidate.echo, ECHO_FILE_PATH);
+        if (echo_result != ECHO_RESULT_OK) {
+            ui_show_echo_result(echo_result);
+        }
+#endif
     }
 
     *game = candidate;
@@ -850,6 +883,8 @@ bool game_run(GameState *game)
     size_t combat_item_selection = 0;
     size_t dialogue_selection = 0;
     size_t quest_selection = 0;
+    size_t save_slot_selection = 0;
+    SaveSlotPrompt save_slot_prompt = SAVE_SLOT_PROMPT_NONE;
     DialogueId active_dialogue = DIALOGUE_NONE;
 
     if (game == NULL) {
@@ -893,8 +928,8 @@ bool game_run(GameState *game)
         case GAME_MODE_DIALOGUE: {
             DialogueView view;
             StoryResult view_result = ui_show_dialogue_screen(
-                &game->persistent, active_dialogue, dialogue_selection,
-                &view);
+                &game->persistent, &game->echo, active_dialogue,
+                dialogue_selection, &view);
 
             action = get_input();
             if (action == INPUT_ACTION_NEXT_SELECTION) {
@@ -956,21 +991,95 @@ bool game_run(GameState *game)
                 ui_show_invalid_action(game->mode);
             }
             break;
-        case GAME_MODE_SAVE_LOAD:
-            ui_show_save_load_screen();
+        case GAME_MODE_SAVE_LOAD: {
+            SaveSlotInfo slots[SAVE_SLOT_COUNT];
+            char path[128];
+
+            for (unsigned int i = 1; i <= SAVE_SLOT_COUNT; ++i) {
+                if (save_get_slot_info(i, &slots[i - 1]) !=
+                    SAVE_RESULT_OK) {
+                    slots[i - 1] =
+                        (SaveSlotInfo){.status = SAVE_SLOT_CORRUPTED};
+                }
+            }
+            ui_show_save_load_screen(slots, save_slot_selection,
+                                     save_slot_prompt);
             action = get_input();
-            if (action == INPUT_ACTION_SAVE_GAME) {
-                ui_show_save_result(save_write(game, SAVE_FILE_PATH));
+            if (action == INPUT_ACTION_NEXT_SELECTION) {
+                save_slot_selection =
+                    (save_slot_selection + 1) % SAVE_SLOT_COUNT;
+                save_slot_prompt = SAVE_SLOT_PROMPT_NONE;
+            } else if (action == INPUT_ACTION_PREVIOUS_SELECTION) {
+                save_slot_selection = save_slot_selection == 0
+                                          ? SAVE_SLOT_COUNT - 1
+                                          : save_slot_selection - 1;
+                save_slot_prompt = SAVE_SLOT_PROMPT_NONE;
+            } else if (action == INPUT_ACTION_SAVE_GAME) {
+                if (!save_slot_path((unsigned int)save_slot_selection + 1,
+                                    path, sizeof(path))) {
+                    ui_show_save_result(SAVE_RESULT_INVALID_ARGUMENT);
+                } else if (slots[save_slot_selection].status ==
+                           SAVE_SLOT_EMPTY) {
+                    ui_show_save_result(save_write(game, path));
+                } else {
+                    save_slot_prompt = SAVE_SLOT_PROMPT_OVERWRITE;
+                }
             } else if (action == INPUT_ACTION_LOAD_GAME) {
-                ui_show_save_result(save_load(game, SAVE_FILE_PATH));
+                if (slots[save_slot_selection].status == SAVE_SLOT_EMPTY) {
+                    ui_show_save_result(SAVE_RESULT_FILE_NOT_FOUND);
+                } else if (save_slot_path(
+                               (unsigned int)save_slot_selection + 1,
+                               path, sizeof(path))) {
+                    SaveResult save_result = save_load(game, path);
+                    ui_show_save_result(save_result);
+                    if (save_result == SAVE_RESULT_OK) {
+#ifndef GAME_TESTING
+                        EchoState echo_candidate = game->echo;
+                        EchoResult echo_result =
+                            echo_save_load(&echo_candidate, ECHO_FILE_PATH);
+                        if (echo_result == ECHO_RESULT_OK) {
+                            game->echo = echo_candidate;
+                            ui_show_echo_result(ECHO_RESULT_OK);
+                        } else if (echo_result != ECHO_RESULT_MISSING) {
+                            ui_show_echo_result(echo_result);
+                        }
+#endif
+                    }
+                }
+                save_slot_prompt = SAVE_SLOT_PROMPT_NONE;
+            } else if (action == INPUT_ACTION_UNEQUIP_ITEM) {
+                if (slots[save_slot_selection].status == SAVE_SLOT_EMPTY) {
+                    ui_show_save_result(SAVE_RESULT_FILE_NOT_FOUND);
+                } else {
+                    save_slot_prompt = SAVE_SLOT_PROMPT_DELETE;
+                }
+            } else if (action == INPUT_ACTION_USE_ABILITY &&
+                       save_slot_prompt != SAVE_SLOT_PROMPT_NONE) {
+                if (!save_slot_path((unsigned int)save_slot_selection + 1,
+                                    path, sizeof(path))) {
+                    ui_show_save_result(SAVE_RESULT_INVALID_ARGUMENT);
+                } else if (save_slot_prompt ==
+                           SAVE_SLOT_PROMPT_OVERWRITE) {
+                    ui_show_save_result(save_write(game, path));
+                } else {
+                    ui_show_save_result(save_delete_slot(
+                        (unsigned int)save_slot_selection + 1));
+                }
+                save_slot_prompt = SAVE_SLOT_PROMPT_NONE;
             } else if (action == INPUT_ACTION_RETURN_TO_MENU) {
-                game->mode = GAME_MODE_EXPLORATION;
+                if (save_slot_prompt != SAVE_SLOT_PROMPT_NONE) {
+                    save_slot_prompt = SAVE_SLOT_PROMPT_NONE;
+                } else {
+                    game->mode = GAME_MODE_EXPLORATION;
+                }
             } else if (action == INPUT_ACTION_EXIT) {
+                save_slot_prompt = SAVE_SLOT_PROMPT_NONE;
                 game->mode = GAME_MODE_EXIT;
             } else {
                 ui_show_invalid_action(game->mode);
             }
             break;
+        }
         case GAME_MODE_INVENTORY:
             ui_show_inventory_screen(game, inventory_selection);
             action = get_input();

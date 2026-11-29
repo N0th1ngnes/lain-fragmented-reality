@@ -1,11 +1,14 @@
+// All functions and structures explained in corrisponding header file !!!
+
 #include <ctype.h>
 #include <conio.h>
 #include <limits.h>
 
 #include "input.h"
 
-void input_init(void)
+bool input_init(void)
 {
+    return true;
 }
 
 InputAction input_action_from_key(int key)

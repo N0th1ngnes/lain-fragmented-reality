@@ -7,13 +7,32 @@
 
 #define SAVE_FORMAT_SIGNATURE "LAIN_SAVE"
 #define SAVE_FORMAT_VERSION 1
-#ifndef SAVE_FILE_PATH
-#define SAVE_FILE_PATH "saves/save_01.sav"
+#define SAVE_SLOT_COUNT 5
+#ifndef SAVE_SLOT_DIRECTORY
+#define SAVE_SLOT_DIRECTORY "saves"
 #endif
+
+// what we will save
 
 typedef struct {
     PersistentState persistent;
 } SaveData;
+
+// for save/load menu
+
+typedef enum {
+    SAVE_SLOT_EMPTY,
+    SAVE_SLOT_OCCUPIED,
+    SAVE_SLOT_RECOVERABLE,
+    SAVE_SLOT_CORRUPTED
+} SaveSlotStatus;
+
+typedef struct {
+    SaveSlotStatus status;
+    char player_name[PLAYER_NAME_CAPACITY];
+    unsigned int level;
+    MapId location;
+} SaveSlotInfo;
 
 typedef enum {
     SAVE_RESULT_OK,
@@ -33,5 +52,10 @@ bool save_capture(const GameState *game, SaveData *save);
 SaveResult save_write(const GameState *game, const char *path);
 SaveResult save_load(GameState *game, const char *path);
 SaveResult save_validate_file(const char *path);
+bool save_slot_path(unsigned int slot, char *path, size_t path_size);
+SaveResult save_get_slot_info(unsigned int slot, SaveSlotInfo *info);
+SaveResult save_delete_slot(unsigned int slot);
+bool save_build_aux_path(const char *path, const char *suffix,
+                         char *auxiliary, size_t auxiliary_size);
 
 #endif

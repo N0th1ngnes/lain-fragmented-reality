@@ -56,7 +56,9 @@ InputAction get_input(void)
     }
 
     if (active_actions[next_action] == INPUT_ACTION_LOAD_GAME) {
-        FILE *file = fopen(SAVE_FILE_PATH, "rb");
+        char path[128];
+        assert(save_slot_path(1, path, sizeof(path)));
+        FILE *file = fopen(path, "rb");
 
         assert(file != NULL);
         assert(fclose(file) == 0);
@@ -68,8 +70,10 @@ InputAction get_input(void)
 int main(void)
 {
     GameState game;
+    char path[128];
 
-    remove(SAVE_FILE_PATH);
+    assert(save_slot_path(1, path, sizeof(path)));
+    remove(path);
     remove("tests/save_ui_test.tmp");
     remove("tests/save_ui_test.bak");
     assert(game_init(&game));
@@ -82,7 +86,7 @@ int main(void)
            action_count);
     assert(game.mode == GAME_MODE_EXIT);
     assert(game.persistent.player.current_hp == 83);
-    remove(SAVE_FILE_PATH);
+    remove(path);
     remove("tests/save_ui_test.tmp");
     remove("tests/save_ui_test.bak");
 
@@ -97,7 +101,7 @@ int main(void)
     assert(next_action == action_count);
     assert(game.mode == GAME_MODE_EXIT);
 
-    remove(SAVE_FILE_PATH);
+    remove(path);
     remove("tests/save_ui_test.tmp");
     remove("tests/save_ui_test.bak");
     puts("Save/load UI routing tests passed.");

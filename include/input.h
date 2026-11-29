@@ -3,7 +3,11 @@
 
 #include "game_types.h"
 
-void input_init(void);
+#include <stdbool.h>
+
+//  getting input from keyboard
+
+bool input_init(void);
 InputAction get_input(void);
 InputAction input_action_from_key(int key);
 void input_shutdown(void);
