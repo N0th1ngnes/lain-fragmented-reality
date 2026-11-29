@@ -11,12 +11,14 @@ int main(void)
 {
     GameState game;
 
-    if (!input_init()) {
+    if (!input_init())
+    {
         fputs("Failed to initialize terminal input.\n", stderr);
         return EXIT_FAILURE;
     }
 
-    if (!game_init(&game)) {
+    if (!game_init(&game))
+    {
         input_shutdown();
         fputs("Failed to initialize the game.\n", stderr);
         return EXIT_FAILURE;
@@ -26,7 +28,8 @@ int main(void)
 
     input_shutdown();
 
-    if (!success) {
+    if (!success)
+    {
         fputs("The game stopped because its state is invalid.\n", stderr);
         return EXIT_FAILURE;
     }

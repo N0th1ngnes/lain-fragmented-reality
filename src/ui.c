@@ -14,17 +14,20 @@ static char tile_symbol(const GameState *game, const MapDefinition *map,
     TileType tile;
 
     if (position.x == game->persistent.world.position.x &&
-        position.y == game->persistent.world.position.y) {
+        position.y == game->persistent.world.position.y)
+    {
         return '@';
     }
 
     object = world_get_object_at(map, position);
-    if (object != NULL) {
+    if (object != NULL)
+    {
         return 'T';
     }
 
     transition = world_get_transition_at(map, position);
-    if (transition != NULL) {
+    if (transition != NULL)
+    {
         return '>';
     }
 
@@ -32,15 +35,18 @@ static char tile_symbol(const GameState *game, const MapDefinition *map,
     if (event != NULL && event->id > WORLD_EVENT_NONE &&
         event->id < WORLD_EVENT_COUNT &&
         (event->policy == WORLD_EVENT_REPEATABLE ||
-         !game->persistent.world.triggered_events[event->id])) {
+         !game->persistent.world.triggered_events[event->id]))
+    {
         return '!';
     }
 
-    if (!world_get_tile(map, position, &tile)) {
+    if (!world_get_tile(map, position, &tile))
+    {
         return '?';
     }
 
-    switch (tile) {
+    switch (tile)
+    {
     case TILE_FLOOR:
         return '.';
     case TILE_WALL:
@@ -59,7 +65,8 @@ static void show_player_resources(const GameState *game)
     if (inventory_calculate_effective_attributes(
             &game->persistent.player, &game->persistent.equipment,
             &effective) !=
-        INVENTORY_RESULT_OK) {
+        INVENTORY_RESULT_OK)
+    {
         puts("Player attributes are unavailable.");
         return;
     }
@@ -85,7 +92,8 @@ void ui_show_game_screen(const GameState *game)
 
     puts("");
     puts("=== EXPLORATION ===");
-    if (game == NULL) {
+    if (game == NULL)
+    {
         puts("Game state is unavailable.");
         return;
     }
@@ -94,16 +102,19 @@ void ui_show_game_screen(const GameState *game)
            game->persistent.player.name);
     show_player_resources(game);
     map = world_get_map(game->persistent.world.current_map);
-    if (map == NULL) {
+    if (map == NULL)
+    {
         puts("The current area is unavailable.");
         return;
     }
 
     zone_name = world_zone_name(map->zone);
     printf("Area: %s\n", zone_name == NULL ? "Unknown" : zone_name);
-    for (size_t y = 0; y < map->height; ++y) {
+    for (size_t y = 0; y < map->height; ++y)
+    {
         putchar('|');
-        for (size_t x = 0; x < map->width; ++x) {
+        for (size_t x = 0; x < map->width; ++x)
+        {
             putchar(tile_symbol(game, map,
                                 (Position){(int)x, (int)y}));
         }
@@ -120,39 +131,50 @@ void ui_show_game_screen(const GameState *game)
 
 void ui_show_world_result(const WorldActionResult *result)
 {
-    if (result == NULL) {
+    if (result == NULL)
+    {
         return;
     }
     if (result->event_count > WORLD_ACTION_MAX_TOUCHED_TILES ||
         result->discovered_object_count >
-            WORLD_ACTION_MAX_TOUCHED_TILES) {
+            WORLD_ACTION_MAX_TOUCHED_TILES)
+    {
         puts("Invalid world action result.");
         return;
     }
 
-    switch (result->status) {
+    switch (result->status)
+    {
     case WORLD_ACTION_MOVED:
         break;
-    case WORLD_ACTION_TRANSITIONED: {
+    case WORLD_ACTION_TRANSITIONED:
+    {
         const char *zone_name = world_zone_name(result->destination_zone);
         printf("You entered %s.\n",
                zone_name == NULL ? "an unknown area" : zone_name);
         break;
     }
-    case WORLD_ACTION_INTERACTED: {
+    case WORLD_ACTION_INTERACTED:
+    {
         const MapObjectDefinition *object =
             world_get_object_by_id(result->object_id);
-        if (object != NULL) {
+        if (object != NULL)
+        {
             printf("%s\n", object->message);
         }
         break;
     }
     case WORLD_ACTION_BLOCKED:
-        if (result->failure == WORLD_FAILURE_BOUNDARY) {
+        if (result->failure == WORLD_FAILURE_BOUNDARY)
+        {
             puts("You cannot move beyond the map boundary.");
-        } else if (result->failure == WORLD_FAILURE_IMPASSABLE_TERRAIN) {
+        }
+        else if (result->failure == WORLD_FAILURE_IMPASSABLE_TERRAIN)
+        {
             puts("The way is blocked.");
-        } else if (result->failure == WORLD_FAILURE_INVALID_TRANSITION) {
+        }
+        else if (result->failure == WORLD_FAILURE_INVALID_TRANSITION)
+        {
             puts("The transition cannot be used.");
         }
         break;
@@ -167,18 +189,22 @@ void ui_show_world_result(const WorldActionResult *result)
         break;
     }
 
-    for (size_t i = 0; i < result->event_count; ++i) {
+    for (size_t i = 0; i < result->event_count; ++i)
+    {
         const MapEventDefinition *event =
             world_get_event_by_id(result->event_ids[i]);
-        if (event != NULL) {
+        if (event != NULL)
+        {
             puts(event->message);
         }
     }
 
-    for (size_t i = 0; i < result->discovered_object_count; ++i) {
+    for (size_t i = 0; i < result->discovered_object_count; ++i)
+    {
         const MapObjectDefinition *object =
             world_get_object_by_id(result->discovered_object_ids[i]);
-        if (object != NULL) {
+        if (object != NULL)
+        {
             printf("Object discovered: %s.\n", object->name);
         }
     }
@@ -187,7 +213,8 @@ void ui_show_world_result(const WorldActionResult *result)
 void ui_show_inventory_screen(const GameState *game, size_t selection)
 {
     if (game == NULL ||
-        !inventory_validate(&game->persistent.inventory)) {
+        !inventory_validate(&game->persistent.inventory))
+    {
         puts("Inventory state is unavailable.");
         return;
     }
@@ -197,10 +224,14 @@ void ui_show_inventory_screen(const GameState *game, size_t selection)
     show_player_resources(game);
     printf("Slots: %zu/%d\n", game->persistent.inventory.slot_count,
            INVENTORY_SLOT_CAPACITY);
-    if (game->persistent.inventory.slot_count == 0) {
+    if (game->persistent.inventory.slot_count == 0)
+    {
         puts("Inventory is empty.");
-    } else {
-        for (size_t i = 0; i < game->persistent.inventory.slot_count; ++i) {
+    }
+    else
+    {
+        for (size_t i = 0; i < game->persistent.inventory.slot_count; ++i)
+        {
             const InventorySlot *slot =
                 &game->persistent.inventory.slots[i];
             const ItemDefinition *item =
@@ -222,12 +253,14 @@ void ui_show_equipment_screen(const GameState *game, EquipmentSlot selection)
     EffectiveAttributes effective;
 
     if (game == NULL ||
-        !equipment_validate(&game->persistent.equipment)) {
+        !equipment_validate(&game->persistent.equipment))
+    {
         puts("Equipment state is unavailable.");
         return;
     }
     if (selection < EQUIPMENT_SLOT_BODY ||
-        selection >= EQUIPMENT_SLOT_COUNT) {
+        selection >= EQUIPMENT_SLOT_COUNT)
+    {
         puts("Equipment selection is invalid.");
         return;
     }
@@ -235,7 +268,8 @@ void ui_show_equipment_screen(const GameState *game, EquipmentSlot selection)
     puts("");
     puts("=== EQUIPMENT ===");
     show_player_resources(game);
-    for (size_t i = 0; i < EQUIPMENT_SLOT_COUNT; ++i) {
+    for (size_t i = 0; i < EQUIPMENT_SLOT_COUNT; ++i)
+    {
         ItemId id = game->persistent.equipment.item_ids[i];
         const ItemDefinition *item = item_get_definition(id);
         const char *slot_name = equipment_slot_name((EquipmentSlot)i);
@@ -249,7 +283,8 @@ void ui_show_equipment_screen(const GameState *game, EquipmentSlot selection)
     if (inventory_calculate_effective_attributes(
             &game->persistent.player, &game->persistent.equipment,
             &effective) ==
-        INVENTORY_RESULT_OK) {
+        INVENTORY_RESULT_OK)
+    {
         printf("Effective: HP %d  Energy %d  Attack %d  Defense %d\n",
                effective.max_hp, effective.max_energy,
                effective.attack, effective.defense);
@@ -262,14 +297,16 @@ void ui_show_combat_screen(const GameState *game)
 {
     const EnemyDefinition *enemy;
 
-    if (game == NULL || !combat_validate(&game->combat)) {
+    if (game == NULL || !combat_validate(&game->combat))
+    {
         puts("Combat state is unavailable.");
         return;
     }
 
     enemy = combat_get_enemy_definition(game->combat.enemy.enemy_id);
     if (game->combat.outcome == COMBAT_OUTCOME_NOT_STARTED ||
-        enemy == NULL) {
+        enemy == NULL)
+    {
         puts("No combat encounter is active.");
         return;
     }
@@ -284,19 +321,29 @@ void ui_show_combat_screen(const GameState *game)
     printf("%s: %d/%d HP\n", enemy->name, game->combat.enemy.current_hp,
            enemy->max_hp);
 
-    if (game->combat.outcome == COMBAT_OUTCOME_ACTIVE) {
+    if (game->combat.outcome == COMBAT_OUTCOME_ACTIVE)
+    {
         puts("B: attack  C: abilities  I: items  R: escape");
         puts("Q: exit");
-    } else if (game->combat.outcome == COMBAT_OUTCOME_VICTORY) {
+    }
+    else if (game->combat.outcome == COMBAT_OUTCOME_VICTORY)
+    {
         puts("Victory.");
-        if (game->combat.reward_claimed) {
+        if (game->combat.reward_claimed)
+        {
             puts("Victory reward claimed. M: return to exploration");
-        } else {
+        }
+        else
+        {
             puts("G: claim victory reward before returning to exploration.");
         }
-    } else if (game->combat.outcome == COMBAT_OUTCOME_DEFEAT) {
+    }
+    else if (game->combat.outcome == COMBAT_OUTCOME_DEFEAT)
+    {
         puts("Defeat. Returning to exploration.");
-    } else if (game->combat.outcome == COMBAT_OUTCOME_ESCAPED) {
+    }
+    else if (game->combat.outcome == COMBAT_OUTCOME_ESCAPED)
+    {
         puts("You escaped. Returning to exploration.");
     }
 }
@@ -304,22 +351,26 @@ void ui_show_combat_screen(const GameState *game)
 void ui_show_combat_abilities(const GameState *game, size_t selection)
 {
     if (game == NULL || !combat_validate(&game->combat) ||
-        game->combat.outcome != COMBAT_OUTCOME_ACTIVE) {
+        game->combat.outcome != COMBAT_OUTCOME_ACTIVE)
+    {
         puts("Combat state is unavailable.");
         return;
     }
-    if (selection >= ABILITY_COUNT - 1) {
+    if (selection >= ABILITY_COUNT - 1)
+    {
         puts("Ability selection is invalid.");
         return;
     }
 
     puts("");
     puts("=== ABILITIES ===");
-    for (size_t i = 1; i < ABILITY_COUNT; ++i) {
+    for (size_t i = 1; i < ABILITY_COUNT; ++i)
+    {
         const AbilityDefinition *ability =
             combat_get_ability_definition((AbilityId)i);
 
-        if (ability != NULL) {
+        if (ability != NULL)
+        {
             printf("%c %s - %d energy: %s\n",
                    i - 1 == selection ? '>' : ' ',
                    ability->name, ability->energy_cost,
@@ -333,17 +384,20 @@ void ui_show_combat_items(const GameState *game, size_t selection)
 {
     if (game == NULL || !combat_validate(&game->combat) ||
         game->combat.outcome != COMBAT_OUTCOME_ACTIVE ||
-        !inventory_validate(&game->persistent.inventory)) {
+        !inventory_validate(&game->persistent.inventory))
+    {
         puts("Combat inventory is unavailable.");
         return;
     }
 
     puts("");
     puts("=== COMBAT ITEMS ===");
-    if (game->persistent.inventory.slot_count == 0) {
+    if (game->persistent.inventory.slot_count == 0)
+    {
         puts("Inventory is empty.");
     }
-    for (size_t i = 0; i < game->persistent.inventory.slot_count; ++i) {
+    for (size_t i = 0; i < game->persistent.inventory.slot_count; ++i)
+    {
         const InventorySlot *slot =
             &game->persistent.inventory.slots[i];
         const ItemDefinition *item = item_get_definition(slot->item_id);
@@ -359,7 +413,8 @@ void ui_show_combat_items(const GameState *game, size_t selection)
 
 static const char *quest_status_name(QuestStatus status)
 {
-    switch (status) {
+    switch (status)
+    {
     case QUEST_STATUS_INACTIVE:
         return "Inactive";
     case QUEST_STATUS_ACTIVE:
@@ -376,7 +431,8 @@ static const char *quest_status_name(QuestStatus status)
 
 static const char *story_result_message(StoryResult result)
 {
-    switch (result) {
+    switch (result)
+    {
     case STORY_RESULT_OK:
         return "Dialogue choice completed.";
     case STORY_RESULT_INVALID_ARGUMENT:
@@ -406,14 +462,16 @@ StoryResult ui_show_dialogue_screen(const PersistentState *persistent,
 {
     StoryResult result;
 
-    if (view == NULL) {
+    if (view == NULL)
+    {
         puts("Dialogue view is unavailable.");
         return STORY_RESULT_INVALID_ARGUMENT;
     }
 
     result = story_get_dialogue_view_with_echo(
         persistent, echo, dialogue, view);
-    if (result != STORY_RESULT_OK) {
+    if (result != STORY_RESULT_OK)
+    {
         puts(story_result_message(result));
         return result;
     }
@@ -422,10 +480,14 @@ StoryResult ui_show_dialogue_screen(const PersistentState *persistent,
     puts("=== DIALOGUE ===");
     printf("%s\n", view->speaker);
     puts(view->text);
-    if (view->choice_count == 0) {
+    if (view->choice_count == 0)
+    {
         puts("No choices are currently available.");
-    } else {
-        for (size_t i = 0; i < view->choice_count; ++i) {
+    }
+    else
+    {
+        for (size_t i = 0; i < view->choice_count; ++i)
+        {
             printf("%c %zu. %s\n",
                    i == selection ? '>' : ' ',
                    i + 1, view->choices[i].text);
@@ -437,18 +499,21 @@ StoryResult ui_show_dialogue_screen(const PersistentState *persistent,
 
 void ui_show_quest_log(const PersistentState *persistent, size_t selection)
 {
-    if (persistent == NULL || selection >= QUEST_COUNT - 1) {
+    if (persistent == NULL || selection >= QUEST_COUNT - 1)
+    {
         puts("Quest log is unavailable.");
         return;
     }
 
     puts("");
     puts("=== QUEST LOG ===");
-    for (size_t i = 0; i < QUEST_COUNT - 1; ++i) {
+    for (size_t i = 0; i < QUEST_COUNT - 1; ++i)
+    {
         QuestView view;
         QuestId quest = (QuestId)(i + 1);
 
-        if (!story_get_quest_view(persistent, quest, &view)) {
+        if (!story_get_quest_view(persistent, quest, &view))
+        {
             puts("Quest data is unavailable.");
             return;
         }
@@ -460,11 +525,16 @@ void ui_show_quest_log(const PersistentState *persistent, size_t selection)
                (unsigned int)view.stage,
                (unsigned int)view.objective_count);
         printf("  Objective: %s\n", view.current_objective);
-        if (view.status == QUEST_STATUS_COMPLETED) {
+        if (view.status == QUEST_STATUS_COMPLETED)
+        {
             puts("  Reward: issued.");
-        } else if (view.ready_to_complete) {
+        }
+        else if (view.ready_to_complete)
+        {
             puts("  Reward: ready to claim.");
-        } else {
+        }
+        else
+        {
             puts("  Reward: not claimable.");
         }
     }
@@ -474,12 +544,14 @@ void ui_show_quest_log(const PersistentState *persistent, size_t selection)
 void ui_show_dialogue_action_result(StoryResult result,
                                     DialogueChoiceId choice)
 {
-    if (result != STORY_RESULT_OK) {
+    if (result != STORY_RESULT_OK)
+    {
         puts(story_result_message(result));
         return;
     }
 
-    switch (choice) {
+    switch (choice)
+    {
     case DIALOGUE_CHOICE_ACCEPT_ARCHIVE_SEARCH:
         puts("You agree to search the archive.");
         break;
@@ -506,7 +578,8 @@ void ui_show_quest_reward_result(QuestId quest, bool claimed)
 {
     const char *title;
 
-    switch (quest) {
+    switch (quest)
+    {
     case QUEST_LOST_MEMORY:
         title = "Lost Memory";
         break;
@@ -523,9 +596,12 @@ void ui_show_quest_reward_result(QuestId quest, bool claimed)
         break;
     }
 
-    if (claimed) {
+    if (claimed)
+    {
         printf("%s reward claimed.\n", title);
-    } else {
+    }
+    else
+    {
         printf("Could not claim the %s reward; no state was changed.\n",
                title);
     }
@@ -533,7 +609,8 @@ void ui_show_quest_reward_result(QuestId quest, bool claimed)
 
 void ui_show_ending(const StoryEndingView *view)
 {
-    if (view == NULL) {
+    if (view == NULL)
+    {
         puts("The ending could not be displayed.");
         return;
     }
@@ -558,9 +635,12 @@ void ui_show_combat_action_result(CombatResult result)
 void ui_show_combat_reward(uint32_t experience, unsigned int levels_gained)
 {
     printf("Victory reward: %" PRIu32 " XP.\n", experience);
-    if (levels_gained == 0) {
+    if (levels_gained == 0)
+    {
         puts("No level gained.");
-    } else {
+    }
+    else
+    {
         printf("Level increased by %u.\n", levels_gained);
     }
 }
@@ -570,7 +650,8 @@ void ui_show_item_details(ItemId id)
     const ItemDefinition *item = item_get_definition(id);
     const char *category_name;
 
-    if (item == NULL) {
+    if (item == NULL)
+    {
         puts("Item not found.");
         return;
     }
@@ -583,10 +664,13 @@ void ui_show_item_details(ItemId id)
     puts(item->description);
     printf("Stackable: %s (maximum stack %zu)\n",
            item->stackable ? "yes" : "no", item->max_stack);
-    if (item->category == ITEM_CATEGORY_CONSUMABLE) {
+    if (item->category == ITEM_CATEGORY_CONSUMABLE)
+    {
         printf("Restores: %d HP, %d energy\n",
                item->hp_restore, item->energy_restore);
-    } else if (item->category == ITEM_CATEGORY_EQUIPMENT) {
+    }
+    else if (item->category == ITEM_CATEGORY_EQUIPMENT)
+    {
         printf("Slot: %s\n", equipment_slot_name(item->equipment_slot));
         printf("Bonuses: +%d max HP, +%d max energy, +%d attack, "
                "+%d defense\n",
@@ -597,7 +681,8 @@ void ui_show_item_details(ItemId id)
 
 void ui_show_inventory_result(InventoryResult result)
 {
-    switch (result) {
+    switch (result)
+    {
     case INVENTORY_RESULT_OK:
         puts("Inventory action completed.");
         break;
@@ -649,36 +734,56 @@ void ui_show_invalid_action(GameMode mode)
     puts("");
     puts("Invalid input.");
 
-    if (mode == GAME_MODE_MAIN_MENU) {
+    if (mode == GAME_MODE_MAIN_MENU)
+    {
         puts("Choose 1 to start, L to load, or Q to exit.");
-    } else if (mode == GAME_MODE_EXPLORATION) {
+    }
+    else if (mode == GAME_MODE_EXPLORATION)
+    {
         puts("Use W/A/S/D to move, E to interact, I for inventory, "
              "O for equipment, J for quests, Y for Save / Load, "
              "M for the menu, or Q to exit.");
-    } else if (mode == GAME_MODE_INVENTORY) {
+    }
+    else if (mode == GAME_MODE_INVENTORY)
+    {
         puts("Use N/P to select, V to inspect, U to use, F to equip, "
              "O for equipment, M to return, or Q to exit.");
-    } else if (mode == GAME_MODE_EQUIPMENT) {
+    }
+    else if (mode == GAME_MODE_EQUIPMENT)
+    {
         puts("Use N/P to select a slot, V to inspect, X to unequip, "
              "I for inventory, M to return, or Q to exit.");
-    } else if (mode == GAME_MODE_COMBAT) {
+    }
+    else if (mode == GAME_MODE_COMBAT)
+    {
         puts("Use B to attack, C for abilities, I for items, or R to escape.");
-    } else if (mode == GAME_MODE_COMBAT_ABILITIES) {
+    }
+    else if (mode == GAME_MODE_COMBAT_ABILITIES)
+    {
         puts("Use N/P to select, T to use the ability, or M to return.");
-    } else if (mode == GAME_MODE_COMBAT_ITEMS) {
+    }
+    else if (mode == GAME_MODE_COMBAT_ITEMS)
+    {
         puts("Use N/P to select, U to use an item, or M to return.");
-    } else if (mode == GAME_MODE_DIALOGUE) {
+    }
+    else if (mode == GAME_MODE_DIALOGUE)
+    {
         puts("Use N/P to select a choice, T to confirm, or M to return.");
-    } else if (mode == GAME_MODE_QUEST_LOG) {
+    }
+    else if (mode == GAME_MODE_QUEST_LOG)
+    {
         puts("Use N/P to select a quest or M to return.");
-    } else if (mode == GAME_MODE_SAVE_LOAD) {
+    }
+    else if (mode == GAME_MODE_SAVE_LOAD)
+    {
         puts("Use H to save, L to load, M to return, or Q to exit.");
     }
 }
 
 static const char *save_slot_status_name(SaveSlotStatus status)
 {
-    switch (status) {
+    switch (status)
+    {
     case SAVE_SLOT_EMPTY:
         return "Empty";
     case SAVE_SLOT_OCCUPIED:
@@ -696,18 +801,21 @@ void ui_show_save_load_screen(const SaveSlotInfo slots[SAVE_SLOT_COUNT],
 {
     puts("");
     puts("=== SAVE SLOTS ===");
-    if (slots == NULL || selection >= SAVE_SLOT_COUNT) {
+    if (slots == NULL || selection >= SAVE_SLOT_COUNT)
+    {
         puts("Save slot information is unavailable.");
         return;
     }
-    for (size_t i = 0; i < SAVE_SLOT_COUNT; ++i) {
+    for (size_t i = 0; i < SAVE_SLOT_COUNT; ++i)
+    {
         const SaveSlotInfo *slot = &slots[i];
 
         printf("%c Slot %zu: %s",
                i == selection ? '>' : ' ', i + 1,
                save_slot_status_name(slot->status));
         if (slot->status == SAVE_SLOT_OCCUPIED ||
-            slot->status == SAVE_SLOT_RECOVERABLE) {
+            slot->status == SAVE_SLOT_RECOVERABLE)
+        {
             const MapDefinition *map = world_get_map(slot->location);
             const char *location =
                 map == NULL ? "Unknown" : world_zone_name(map->zone);
@@ -718,21 +826,29 @@ void ui_show_save_load_screen(const SaveSlotInfo slots[SAVE_SLOT_COUNT],
         }
         putchar('\n');
     }
-    if (prompt == SAVE_SLOT_PROMPT_OVERWRITE) {
+    if (prompt == SAVE_SLOT_PROMPT_OVERWRITE)
+    {
         puts("Overwrite this slot? T: confirm  M: cancel");
-    } else if (prompt == SAVE_SLOT_PROMPT_DELETE) {
+    }
+    else if (prompt == SAVE_SLOT_PROMPT_DELETE)
+    {
         puts("Delete this slot? T: confirm  M: cancel");
-    } else {
+    }
+    else
+    {
         SaveSlotStatus status = slots[selection].status;
 
         printf("N/P: select");
-        if (!load_only) {
+        if (!load_only)
+        {
             printf("  H: %s", status == SAVE_SLOT_EMPTY ? "save" : "overwrite");
         }
-        if (status == SAVE_SLOT_OCCUPIED || status == SAVE_SLOT_RECOVERABLE) {
+        if (status == SAVE_SLOT_OCCUPIED || status == SAVE_SLOT_RECOVERABLE)
+        {
             printf("  L: load");
         }
-        if (!load_only && status != SAVE_SLOT_EMPTY) {
+        if (!load_only && status != SAVE_SLOT_EMPTY)
+        {
             printf("  X: delete");
         }
         puts(load_only ? "\nM: return to main menu  Q: exit"
@@ -747,7 +863,8 @@ void ui_show_load_success(void)
 
 void ui_show_save_result(SaveResult result)
 {
-    switch (result) {
+    switch (result)
+    {
     case SAVE_RESULT_OK:
         puts("Save operation completed successfully.");
         break;
@@ -786,7 +903,8 @@ void ui_show_save_result(SaveResult result)
 
 void ui_show_echo_result(EchoResult result)
 {
-    switch (result) {
+    switch (result)
+    {
     case ECHO_RESULT_OK:
         puts("Echo memories recognized.");
         break;

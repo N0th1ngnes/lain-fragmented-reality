@@ -2,15 +2,14 @@
 #define LAIN_WORLD_H
 
 #include <stdbool.h>
-#include <stddef.h>
-
 #include "game_types.h"
 
 #define WORLD_ACTION_MAX_TOUCHED_TILES 2
 
 // all i have on map
 
-typedef enum {
+typedef enum
+{
     TILE_FLOOR,
     TILE_WALL,
     TILE_RUBBLE,
@@ -19,7 +18,8 @@ typedef enum {
 
 // where we go
 
-typedef enum {
+typedef enum
+{
     DIRECTION_NORTH,
     DIRECTION_EAST,
     DIRECTION_SOUTH,
@@ -28,12 +28,14 @@ typedef enum {
 
 // name says everything
 
-typedef enum {
+typedef enum
+{
     WORLD_EVENT_ONE_TIME,
     WORLD_EVENT_REPEATABLE
 } WorldEventPolicy;
 
-typedef struct {
+typedef struct
+{
     Position position;
     WorldObjectId id;
     bool repeatable;
@@ -41,22 +43,25 @@ typedef struct {
     const char *message;
 } MapObjectDefinition;
 
-typedef struct {
+typedef struct
+{
     Position position;
     WorldEventId id;
     WorldEventPolicy policy;
     const char *message;
 } MapEventDefinition;
 
-typedef struct {
+typedef struct
+{
     Position source;
     MapId destination_map;
     Position destination;
 } MapTransitionDefinition;
 
- // concrete map
+// concrete map
 
-typedef struct {
+typedef struct
+{
     MapId id;
     ZoneId zone;
     size_t width;
@@ -74,7 +79,8 @@ typedef struct {
 
 // world action results
 
-typedef enum {
+typedef enum
+{
     WORLD_ACTION_MOVED,
     WORLD_ACTION_TRANSITIONED,
     WORLD_ACTION_INTERACTED,
@@ -86,7 +92,8 @@ typedef enum {
 
 // while walking if not successed
 
-typedef enum {
+typedef enum
+{
     WORLD_FAILURE_NONE,
     WORLD_FAILURE_BOUNDARY,
     WORLD_FAILURE_IMPASSABLE_TERRAIN,
@@ -100,7 +107,8 @@ typedef enum {
 
 // while walking if successed
 
-typedef struct {
+typedef struct
+{
     WorldActionStatus status;
     WorldActionFailure failure;
     size_t event_count;

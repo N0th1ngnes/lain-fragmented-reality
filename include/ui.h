@@ -9,7 +9,7 @@
 #include "world.h"
 #include "save.h"
 
-// whole user interface on different states 
+// whole user interface on different states
 
 void ui_show_main_menu(void);
 void ui_show_game_screen(const GameState *game);
@@ -34,7 +34,8 @@ void ui_show_item_details(ItemId id);
 void ui_show_inventory_result(InventoryResult result);
 void ui_show_invalid_action(GameMode mode);
 void ui_show_exit_message(void);
-typedef enum {
+typedef enum
+{
     SAVE_SLOT_PROMPT_NONE,
     SAVE_SLOT_PROMPT_OVERWRITE,
     SAVE_SLOT_PROMPT_DELETE

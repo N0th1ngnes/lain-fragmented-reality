@@ -4,7 +4,8 @@
 #include "game_types.h"
 #include "inventory.h"
 
-typedef enum {
+typedef enum
+{
     ENEMY_BEHAVIOR_NONE,
     ENEMY_BEHAVIOR_DRAIN_ENERGY,
     ENEMY_BEHAVIOR_SELF_REPAIR,
@@ -15,7 +16,8 @@ typedef enum {
 
 // is our different enemies
 
-typedef struct {
+typedef struct
+{
     EnemyId id;
     const char *name;
     const char *description;
@@ -29,7 +31,8 @@ typedef struct {
 
 // what exactly ability does
 
-typedef enum {
+typedef enum
+{
     ABILITY_EFFECT_DAMAGE,
     ABILITY_EFFECT_DEFENSE,
     ABILITY_EFFECT_HEAL,
@@ -39,7 +42,8 @@ typedef enum {
 
 // ability definition
 
-typedef struct {
+typedef struct
+{
     AbilityId id;
     const char *name;
     const char *description;
@@ -52,7 +56,8 @@ typedef struct {
 
 // game reaction on our actions
 
-typedef enum {
+typedef enum
+{
     COMBAT_RESULT_OK,
     COMBAT_RESULT_INVALID_ARGUMENT,
     COMBAT_RESULT_INVALID_STATE,

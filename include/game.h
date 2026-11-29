@@ -7,7 +7,7 @@
 #include "game_types.h"
 #include "story.h"
 
-// launcher 
+// launcher
 
 bool game_init(GameState *game);
 bool game_run(GameState *game);

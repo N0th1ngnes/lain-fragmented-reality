@@ -15,7 +15,7 @@
 #define STORY_FLAG_FINAL_ENCOUNTER_STARTED (UINT64_C(1) << 7)
 #define STORY_FLAG_ENDING_TRIGGERED (UINT64_C(1) << 8)
 
-#define STORY_FLAGS_KNOWN_MASK                                      \
+#define STORY_FLAGS_KNOWN_MASK                                        \
     (STORY_FLAG_ARCHIVE_SEARCH_ACCEPTED | STORY_FLAG_ARCHIVE_ERASED | \
      STORY_FLAG_SIGNAL_REPAIRED | STORY_FLAG_MESSAGE_DECODED |        \
      STORY_FLAG_MESSAGE_PRESERVED |                                   \
@@ -35,7 +35,8 @@
 
 // what we made from whole story
 
-typedef enum {
+typedef enum
+{
     STORY_FACT_ID_RESIDENTIAL_TRACE = 0,
     STORY_FACT_ID_ABANDONED_ARRIVAL = 1,
     STORY_FACT_ID_STATIC_FRAGMENT_DEFEATED = 2,
@@ -49,11 +50,11 @@ typedef enum {
     STORY_FACT_ID_INVALID = -1
 } StoryFactId;
 
-#define STORY_FACTS_KNOWN_MASK                                      \
-    (STORY_FACT_RESIDENTIAL_TRACE | STORY_FACT_ABANDONED_ARRIVAL |   \
+#define STORY_FACTS_KNOWN_MASK                                             \
+    (STORY_FACT_RESIDENTIAL_TRACE | STORY_FACT_ABANDONED_ARRIVAL |         \
      STORY_FACT_STATIC_FRAGMENT_DEFEATED | STORY_FACT_LABYRINTH_FRAGMENT | \
-     STORY_FACT_MEMORY_PARASITE_DEFEATED | STORY_FACT_WIRED_PULSE |  \
-     STORY_FACT_DISTORTED_MEMORY | STORY_FACT_DISTORTED_HUMAN_DEFEATED | \
+     STORY_FACT_MEMORY_PARASITE_DEFEATED | STORY_FACT_WIRED_PULSE |        \
+     STORY_FACT_DISTORTED_MEMORY | STORY_FACT_DISTORTED_HUMAN_DEFEATED |   \
      STORY_FACT_CYBERNETIC_LAIN_DEFEATED)
 
 #define QUEST_LOST_MEMORY_OBJECTIVE_COUNT 2U
@@ -61,9 +62,10 @@ typedef enum {
 #define QUEST_UNKNOWN_MESSAGE_OBJECTIVE_COUNT 3U
 #define STORY_INSTABILITY_WIRED_PULSE 75U
 
-// and that is to list story completion 
+// and that is to list story completion
 
-typedef struct {
+typedef struct
+{
     QuestId id;
     const char *title;
     const char *description;
@@ -76,7 +78,8 @@ typedef struct {
 
 // npcs are terminals mostly
 
-typedef enum {
+typedef enum
+{
     NPC_NONE = 0,
     NPC_ARCHIVE_ATTENDANT = 1,
     NPC_RELAY_OPERATOR = 2,
@@ -86,7 +89,8 @@ typedef enum {
 
 // dialogs for previous typedef
 
-typedef enum {
+typedef enum
+{
     DIALOGUE_NONE = 0,
     DIALOGUE_ARCHIVE_TERMINAL = 1,
     DIALOGUE_RELAY_TERMINAL = 2,
@@ -96,7 +100,8 @@ typedef enum {
 
 // some terminals will have choices
 
-typedef enum {
+typedef enum
+{
     DIALOGUE_CHOICE_NONE = 0,
     DIALOGUE_CHOICE_ACCEPT_ARCHIVE_SEARCH = 1,
     DIALOGUE_CHOICE_DELETE_ARCHIVE_TRACE = 2,
@@ -108,7 +113,8 @@ typedef enum {
 
 // reactions on quests
 
-typedef enum {
+typedef enum
+{
     STORY_RESULT_OK = 0,
     STORY_RESULT_INVALID_ARGUMENT,
     STORY_RESULT_INVALID_STATE,
@@ -122,14 +128,16 @@ typedef enum {
 
 // for dialogue window
 
-typedef struct {
+typedef struct
+{
     DialogueChoiceId id;
     const char *text;
 } DialogueChoiceView;
 
 // dialogue window
 
-typedef struct {
+typedef struct
+{
     DialogueId id;
     NpcId npc_id;
     const char *speaker;
@@ -138,9 +146,10 @@ typedef struct {
     size_t choice_count;
 } DialogueView;
 
-// ending 
+// ending
 
-typedef struct {
+typedef struct
+{
     const char *title;
     const char *revelation;
     const char *archive_reflection;
@@ -152,7 +161,8 @@ typedef struct {
 
 // is echo mechanic
 
-typedef enum {
+typedef enum
+{
     GLITCH_BAND_INVALID = -1,
     GLITCH_BAND_STABLE = 0,
     GLITCH_BAND_UNSTABLE,

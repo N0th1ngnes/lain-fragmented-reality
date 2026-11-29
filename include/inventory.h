@@ -7,7 +7,8 @@
 
 // equipment stats
 
-typedef struct {
+typedef struct
+{
     int max_hp;
     int max_energy;
     int attack;
@@ -16,7 +17,8 @@ typedef struct {
 
 // whole item definition
 
-typedef struct {
+typedef struct
+{
     ItemId id;
     const char *name;
     ItemCategory category;
@@ -31,7 +33,8 @@ typedef struct {
 
 // when you interact with items in inventory, you get those messages
 
-typedef enum {
+typedef enum
+{
     INVENTORY_RESULT_OK,
     INVENTORY_RESULT_INVALID_ARGUMENT,
     INVENTORY_RESULT_INVALID_STATE,

@@ -13,11 +13,13 @@ bool input_init(void)
 
 InputAction input_action_from_key(int key)
 {
-    if (key < 0 || key > UCHAR_MAX) {
+    if (key < 0 || key > UCHAR_MAX)
+    {
         return INPUT_ACTION_INVALID;
     }
 
-    switch (tolower((unsigned char)key)) {
+    switch (tolower((unsigned char)key))
+    {
     case '1':
         return INPUT_ACTION_START_NEW_GAME;
     case 'q':
@@ -77,7 +79,8 @@ InputAction get_input(void)
 {
     int key = _getch();
 
-    if (key == 0 || key == 0xE0) {
+    if (key == 0 || key == 0xE0)
+    {
         (void)_getch();
         return INPUT_ACTION_INVALID;
     }

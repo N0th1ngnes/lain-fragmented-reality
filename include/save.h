@@ -14,27 +14,31 @@
 
 // what we will save
 
-typedef struct {
+typedef struct
+{
     PersistentState persistent;
 } SaveData;
 
 // for save/load menu
 
-typedef enum {
+typedef enum
+{
     SAVE_SLOT_EMPTY,
     SAVE_SLOT_OCCUPIED,
     SAVE_SLOT_RECOVERABLE,
     SAVE_SLOT_CORRUPTED
 } SaveSlotStatus;
 
-typedef struct {
+typedef struct
+{
     SaveSlotStatus status;
     char player_name[PLAYER_NAME_CAPACITY];
     unsigned int level;
     MapId location;
 } SaveSlotInfo;
 
-typedef enum {
+typedef enum
+{
     SAVE_RESULT_OK,
     SAVE_RESULT_INVALID_ARGUMENT,
     SAVE_RESULT_ACTIVE_COMBAT,
