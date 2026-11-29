@@ -206,20 +206,17 @@ EchoResult echo_save_write(const EchoState *echo, const char *path)
         return ECHO_RESULT_VALIDATION_FAILED;
     }
 
-    primary_existed = fopen(path, "rb") != NULL;
+    file = fopen(path, "rb");
+    primary_existed = file != NULL;
     if (primary_existed) {
-        FILE *primary = fopen(path, "rb");
-        if (primary != NULL) {
-            fclose(primary);
-        }
+        fclose(file);
+    } else if (errno != ENOENT) {
+        remove(temporary_path);
+        return ECHO_RESULT_FILE_WRITE_ERROR;
     }
-    if (remove(backup_path) != 0) {
-        FILE *backup = fopen(backup_path, "rb");
-        if (backup != NULL) {
-            fclose(backup);
-            remove(temporary_path);
-            return ECHO_RESULT_FILE_WRITE_ERROR;
-        }
+    if (remove(backup_path) != 0 && errno != ENOENT) {
+        remove(temporary_path);
+        return ECHO_RESULT_FILE_WRITE_ERROR;
     }
     if (primary_existed && rename(path, backup_path) != 0) {
         remove(temporary_path);
@@ -229,6 +226,7 @@ EchoResult echo_save_write(const EchoState *echo, const char *path)
         if (primary_existed) {
             (void)rename(backup_path, path);
         }
+        remove(temporary_path);
         return ECHO_RESULT_FILE_WRITE_ERROR;
     }
     return ECHO_RESULT_OK;

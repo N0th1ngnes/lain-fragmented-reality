@@ -1,6 +1,13 @@
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
+#include <sys/stat.h>
+
+#ifdef _WIN32
+#include <direct.h>
+#else
+#include <unistd.h>
+#endif
 
 #ifndef ARRAY_COUNT
 #define ARRAY_COUNT(array) (sizeof(array) / sizeof((array)[0]))
@@ -145,32 +152,7 @@ static void test_save_load_multiple_slots(void)
                         50 + (int)i * 10, 20 + (int)i * 5);
 
         assert(save_slot_path(i + 1, path, sizeof(path)));
-        printf("Testing slot %u: name=%s, map=%d, pos=(%d,%d), hp=%d/%d, level=%u, xp=%u\n",
-               i + 1, original[i].persistent.player.name,
-               original[i].persistent.world.current_map,
-               original[i].persistent.world.position.x,
-               original[i].persistent.world.position.y,
-               original[i].persistent.player.current_hp,
-               original[i].persistent.player.base_attributes.max_hp,
-               original[i].persistent.player.level,
-               original[i].persistent.player.experience);
-        printf("  equipment: body=%d, weapon=%d, accessory=%d\n",
-               original[i].persistent.equipment.item_ids[0],
-               original[i].persistent.equipment.item_ids[1],
-               original[i].persistent.equipment.item_ids[2]);
-        printf("  narrative: instability=%u, story_flags=%u, known_facts=%u\n",
-               original[i].persistent.narrative.instability,
-               original[i].persistent.narrative.story_flags,
-               original[i].persistent.narrative.known_facts);
         result = save_write(&original[i], path);
-        if (result != SAVE_RESULT_OK) {
-            printf("Failed to save slot %u (map %u): result=%d, path=%s\n",
-                   i + 1, (MapId)(MAP_RESIDENTIAL_DISTRICT + (i % MAP_COUNT)), result, path);
-            printf("  player.name='%s' (len=%zu)\n", original[i].persistent.player.name, strlen(original[i].persistent.player.name));
-            printf("  world.current_map=%d\n", original[i].persistent.world.current_map);
-            printf("  world.position=(%d,%d)\n", original[i].persistent.world.position.x, original[i].persistent.world.position.y);
-            printf("  inventory.slot_count=%zu\n", original[i].persistent.inventory.slot_count);
-        }
         assert(result == SAVE_RESULT_OK);
     }
 
@@ -277,7 +259,6 @@ static void test_corrupted_save_handling(void)
     GameState game;
     SaveSlotInfo info;
     char path[128];
-    char backup_path[128];
 
     cleanup_all_slots();
 
@@ -327,6 +308,13 @@ static void test_backup_recovery_per_slot(void)
 
     assert(game_init(&loaded));
     loaded.mode = GAME_MODE_EXPLORATION;
+    assert(save_load(&loaded, path) == SAVE_RESULT_OK);
+    assert(loaded.persistent.player.current_hp == 65);
+
+    assert(save_write(&original, path) == SAVE_RESULT_OK);
+    assert(save_load(&loaded, path) == SAVE_RESULT_OK);
+    assert(loaded.persistent.player.current_hp == 77);
+    assert(remove(path) == 0);
     assert(save_load(&loaded, path) == SAVE_RESULT_OK);
     assert(loaded.persistent.player.current_hp == 65);
 
@@ -380,6 +368,50 @@ static void test_delete_slot(void)
 
     cleanup_all_slots();
     puts("test_delete_slot passed.");
+}
+
+static void test_delete_filesystem_error(void)
+{
+    GameState game;
+    GameState loaded;
+    char path[128];
+    char backup_path[128];
+    char temporary_path[128];
+
+    cleanup_all_slots();
+    make_game_state(&game, "Original", 1, MAP_RESIDENTIAL_DISTRICT, 65, 20);
+    assert(save_slot_path(1, path, sizeof(path)));
+    assert(save_build_aux_path(path, ".bak", backup_path, sizeof(backup_path)));
+    assert(save_build_aux_path(path, ".tmp", temporary_path, sizeof(temporary_path)));
+    assert(save_write(&game, path) == SAVE_RESULT_OK);
+    game.persistent.player.current_hp = 77;
+    assert(save_write(&game, path) == SAVE_RESULT_OK);
+
+#ifdef _WIN32
+    assert(_mkdir(temporary_path) == 0);
+#else
+    assert(mkdir(temporary_path, 0700) == 0);
+#endif
+    assert(save_delete_slot(1) == SAVE_RESULT_FILE_WRITE_ERROR);
+    assert(save_validate_file(backup_path) == SAVE_RESULT_OK);
+    assert(game_init(&loaded));
+    assert(save_load(&loaded, path) == SAVE_RESULT_OK);
+    assert(persistent_equal(&loaded.persistent, &game.persistent));
+#ifdef _WIN32
+    assert(_rmdir(temporary_path) == 0);
+
+    // Windows refuses to remove a read-only file, after removing the backup.
+    assert(_chmod(path, _S_IREAD) == 0);
+    assert(save_delete_slot(1) == SAVE_RESULT_FILE_WRITE_ERROR);
+    assert(save_validate_file(backup_path) == SAVE_RESULT_FILE_NOT_FOUND);
+    assert(save_load(&loaded, path) == SAVE_RESULT_OK);
+    assert(persistent_equal(&loaded.persistent, &game.persistent));
+    assert(_chmod(path, _S_IREAD | _S_IWRITE) == 0);
+#else
+    assert(rmdir(temporary_path) == 0);
+#endif
+    assert(save_delete_slot(1) == SAVE_RESULT_OK);
+    puts("test_delete_filesystem_error passed.");
 }
 
 static void test_delete_empty_slot(void)
@@ -438,9 +470,7 @@ static void test_delete_preserves_other_slots(void)
 static void test_echo_save_shared_across_slots(void)
 {
     GameState game;
-    EchoState echo;
     char path[128];
-    char echo_path[128];
 
     cleanup_all_slots();
 
@@ -462,35 +492,27 @@ static void test_echo_save_shared_across_slots(void)
     assert(save_slot_path(2, path, sizeof(path)));
     assert(save_write(&game, path) == SAVE_RESULT_OK);
 
-    assert(game_init(&game));
-    game.mode = GAME_MODE_EXPLORATION;
+    assert(echo_save_load(&game.echo, "tests/echo_multi_slot_test.dat") == ECHO_RESULT_OK);
     assert(save_slot_path(1, path, sizeof(path)));
     assert(save_load(&game, path) == SAVE_RESULT_OK);
+    assert(game.echo.memories == ECHO_MEMORY_ARCHIVE_SEARCH);
+    assert(strcmp(game.persistent.player.name, "Player1") == 0);
 
-    EchoState loaded_echo = {0};
-    assert(echo_save_load(&loaded_echo, "tests/echo_multi_slot_test.dat") == ECHO_RESULT_OK);
-    assert((loaded_echo.memories & ECHO_MEMORY_ARCHIVE_SEARCH) != 0);
-
-    assert(game_init(&game));
-    game.mode = GAME_MODE_EXPLORATION;
     assert(save_slot_path(2, path, sizeof(path)));
     assert(save_load(&game, path) == SAVE_RESULT_OK);
-
-    loaded_echo = (EchoState){0};
-    assert(echo_save_load(&loaded_echo, "tests/echo_multi_slot_test.dat") == ECHO_RESULT_OK);
-    assert((loaded_echo.memories & ECHO_MEMORY_ARCHIVE_SEARCH) != 0);
+    assert(game.echo.memories == ECHO_MEMORY_ARCHIVE_SEARCH);
+    assert(strcmp(game.persistent.player.name, "Player2") == 0);
 
     cleanup_all_slots();
     remove("tests/echo_multi_slot_test.dat");
-    remove("saves/echo_01.bak");
-    remove("saves/echo_01.tmp");
+    remove("tests/echo_multi_slot_test.bak");
+    remove("tests/echo_multi_slot_test.tmp");
     puts("test_echo_save_shared_across_slots passed.");
 }
 
 static void test_echo_save_survives_normal_save_deletion(void)
 {
     GameState game;
-    EchoState echo;
     char path[128];
 
     cleanup_all_slots();
@@ -515,8 +537,8 @@ static void test_echo_save_survives_normal_save_deletion(void)
 
     cleanup_all_slots();
     remove("tests/echo_multi_slot_test.dat");
-    remove("saves/echo_01.bak");
-    remove("saves/echo_01.tmp");
+    remove("tests/echo_multi_slot_test.bak");
+    remove("tests/echo_multi_slot_test.tmp");
     puts("test_echo_save_survives_normal_save_deletion passed.");
 }
 
@@ -618,6 +640,7 @@ int main(void)
     test_backup_recovery_per_slot();
     test_delete_slot();
     test_delete_empty_slot();
+    test_delete_filesystem_error();
     test_delete_preserves_other_slots();
     test_echo_save_shared_across_slots();
     test_echo_save_survives_normal_save_deletion();

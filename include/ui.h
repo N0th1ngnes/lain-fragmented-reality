@@ -41,7 +41,8 @@ typedef enum {
 } SaveSlotPrompt;
 
 void ui_show_save_load_screen(const SaveSlotInfo slots[SAVE_SLOT_COUNT],
-                              size_t selection, SaveSlotPrompt prompt);
+                              size_t selection, SaveSlotPrompt prompt, bool load_only);
+void ui_show_load_success(void);
 void ui_show_save_result(SaveResult result);
 void ui_show_echo_result(EchoResult result);
 

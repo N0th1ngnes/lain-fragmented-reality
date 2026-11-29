@@ -32,25 +32,17 @@ memory bits are rejected.
 Archive search and archive deletion are mutually exclusive. Message decoding
 and message preservation are mutually exclusive.
 
-## Merge behavior
+## Behavior across slots
 
-Echo memories are loaded independently during startup and after loading a
-normal save. They merge only selected story flags into the existing
-`NarrativeState`.
+The game reads Echo Save at startup and keeps the runtime memories when
+starting a new game, loading a different slot, or deleting a slot. Keeping one
+shared Echo Save lets the player see narrative memories across timelines,
+including memories recorded after an older normal save was made.
 
-The merge is deterministic and idempotent:
-
-- Player attributes, position, inventory, and equipment are unchanged.
-- Quest status and reward state are unchanged.
-- Quest rewards are not replayed.
-- Instability is unchanged.
-- Archive, relay, and message flags merge only when their story state is
-  compatible.
-- Phantom defeat merges only after the encounter-started memory is present.
-- Echo data cannot activate a quest or bypass final-boss progression.
-
-A missing Echo file is treated normally. An invalid Echo file produces a
-warning and the normal save remains authoritative.
+Echo memories affect narrative text through the separate Echo state.
+Gameplay progression and final-boss prerequisites come from the normal save.
+An absent or invalid Echo file at startup leaves the game with empty Echo
+memories until new memories are recorded.
 
 ## Safe updates
 

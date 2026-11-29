@@ -2,6 +2,7 @@
 #define LAIN_GAME_TYPES_H
 
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
 #define PLAYER_NAME_CAPACITY 32

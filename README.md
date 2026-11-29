@@ -6,7 +6,7 @@ Explore five areas, investigate disturbances that are assembling a second versio
 
 The game includes grid exploration, map transitions and events, inventory and equipment, turn-based combat, five abilities, leveling, data-driven dialogue, three sequential quests with rewards, deterministic instability, and a versioned text save/load system. Instability bands are Stable (0–24), Unstable (25–49), Distorted (50–74), and Critical (75–100). The first recording of the Wired Pulse raises instability to at least 75, which can trigger the unescapable Wired Phantom encounter. After resolving the quests and defeating the Phantom, the player can reach Cybernetic Lain in Distorted Reality.
 
-Shops are not implemented. Save/load is implemented for text save files outside active combat. A Linux input backend and Makefile target are implemented, but Linux compilation and tests have not been verified on this Windows development machine.
+Shops are not implemented. Save/load is implemented for text save files outside active combat.
 
 ## Requirements
 
@@ -36,33 +36,19 @@ The test target covers input mapping, the game loop, world movement and events, 
 
 ## Linux Build
 
-Linux support is implemented through `src/input_linux.c` and
-`PLATFORM=linux`. It uses POSIX `termios` terminal settings and has not been
-compiled or tested in the current Windows environment.
-
-In a working Linux distribution with GCC and GNU Make installed:
+On Linux, GNU Make selects the POSIX terminal input backend by default.
+With GCC and GNU Make installed, run:
 
 ```sh
-make PLATFORM=linux clean all
-make PLATFORM=linux test
-```
-
-The Linux build and test run:
-
-```sh
+make clean all test
 ./lain
-./tests/test_input
-./tests/test_phase2
-./tests/test_world
-./tests/test_inventory
-./tests/test_combat
-./tests/test_game_combat
-./tests/test_story
-./tests/test_narrative_ui
-./tests/test_ending
-./tests/test_save
-./tests/test_save_ui
 ```
+
+You can also select the backend explicitly with `PLATFORM=linux`. The test
+target runs all 13 suites, including Echo Save and multiple save slots.
+Run the game from the project directory in an interactive terminal. The build
+and all 13 suites passed in a Linux container with GCC 14.4.0. A terminal smoke
+test also opened the save-slot menu and exited successfully.
 
 ## Run
 
@@ -82,7 +68,7 @@ Controls are interpreted by the current screen:
 
 - **Dialogue:** **N/P** select a choice; **T** confirms; **M** returns to exploration; **Q** exits. A choice is applied only on confirmation.
 - **Quest log:** **N/P** move the selection; **M** returns to exploration; **Q** exits. Dialogue and quest screens do not otherwise modify game state.
-- **Save/load:** Press **Y** in exploration to open the save/load screen. **N/P** navigate the five save slots (1–5); **H** saves/overwrites the selected slot; **L** loads the selected slot; **X** deletes the selected slot (confirm with **T**, cancel with **M**); **M** returns to exploration; **Q** exits. Saving and loading are unavailable during active combat.
+- **Save/load:** Press **L** on the main menu to load a save and continue playing. Press **Y** in exploration to open the five slots. **N/P** select a slot, **H** saves or requests an overwrite, **L** loads an occupied or recoverable slot, and **X** requests deletion. Press **T** to confirm an overwrite or deletion and **M** to cancel. With no confirmation pending, **M** returns to exploration and **Q** exits. Save management is unavailable during active combat.
 
 - **Combat:** **B** attacks; **C** opens abilities; **I** opens items; **R** attempts escape; **Q** exits. **N/P** select abilities or items; **T** uses an ability; **U** uses a consumable; **M** returns from a combat submenu or, after the victory reward is claimed, returns to exploration. The Wired Phantom and Cybernetic Lain cannot be escaped. Each successful player action is followed by at most one enemy turn; invalid actions do not advance combat.
 
@@ -101,7 +87,7 @@ Some one-time exploration events start combat encounters. Their event flags prev
 
 ## Save and Load
 
-Five independent save slots are available at `saves/save_%02u.sav` (slots 1–5). Each slot has its own primary file, backup (`.bak`), and temporary (`.tmp`) files. The save module writes format version 1 as readable `KEY=VALUE` text. Saving creates a temporary file, validates it, moves the previous primary save to `.bak`, and replaces the primary only after the temporary file is complete. Loading first validates the primary file and, if it is missing or invalid, attempts the backup with the same strict parser. Slots can be deleted (with confirmation) and overwritten independently.
+Five independent save slots are available at `saves/save_%02u.sav` (slots 1–5). Each slot has its own primary file, backup (`.bak`), and temporary (`.tmp`) files. The save module writes format version 1 as readable `KEY=VALUE` text. Saving creates a temporary file, validates it, moves a valid previous primary save to `.bak`, and replaces the primary only after the temporary file is complete. Loading first validates the primary file and, if it is missing or invalid, attempts the backup with the same strict parser. Each slot can be overwritten or deleted after confirmation. If deletion fails partway through, the copy the game would load remains available.
 
 The save format includes player attributes and experience, equipment and inventory, map and position, world event/object flags, narrative flags and facts, instability, and quest status/progress/reward state. Combat and UI state are not serialized. Invalid or unsupported save files are rejected without changing the active game state. If neither primary nor backup is valid, the operation reports a backup recovery failure.
 

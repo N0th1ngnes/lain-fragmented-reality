@@ -1,6 +1,6 @@
 # LAIN — FRAGMENTED REALITY: Development Tasks
 
-Phases 1 through 7 are complete after verified Windows builds and automated tests. Phase 8 remains **Not started**. Implemented gameplay includes grid exploration, map interactions, inventory, consumables, equipment, turn-based combat, abilities, level progression, narrative quests, dialogue, instability, the story ending, and versioned text save/load.
+Phases 1 through 10 are complete. The build and automated tests pass on Windows and Linux. Implemented gameplay includes grid exploration, map interactions, inventory, consumables, equipment, turn-based combat, abilities, level progression, narrative quests, dialogue, instability, the story ending, and versioned text save/load.
 
 ## Status Legend
 
@@ -86,7 +86,7 @@ Phases 1 through 7 are complete after verified Windows builds and automated test
 - [x] Connect world events, dialogue, combat victories, encounters, and quest progress through game orchestration.
 - [x] Write an original story culminating in the one-time ending after Cybernetic Lain is defeated.
 
-**Completion check:** Passed. Dialogue consequences, quest progression and rewards, event/combat fact recording, Wired Phantom and final encounter gates, and the ending are covered by the Windows automated test suite. Instability bands are Stable (0–24), Unstable (25–49), Distorted (50–74), and Critical (75–100). Linux support remains unverified; Save/Load is implemented and tracked in Phase 7.
+**Completion check:** Passed. Dialogue consequences, quest progression and rewards, event/combat fact recording, Wired Phantom and final encounter gates, and the ending are covered by the Windows automated test suite. Instability bands are Stable (0–24), Unstable (25–49), Distorted (50–74), and Critical (75–100). Save/Load is implemented and tracked in Phase 7.
 
 ## Phase 7 — Versioned Text Save and Load
 
@@ -110,9 +110,9 @@ Phases 1 through 7 are complete after verified Windows builds and automated test
 - [x] Implement the Linux POSIX input backend and platform-aware Makefile.
 - [x] Review error reporting, input restoration, and save/load behavior.
 - [x] Check that README and technical documentation are written in English.
-- [ ] Build and test with GCC in a separate Linux environment.
+- [x] Build and test with GCC in a separate Linux environment.
 
-**Completion check:** Windows checks pass first; Linux GCC is verified separately without adding external dependencies.
+**Completion check:** Windows MinGW-w64 and Linux GCC 14.4.0 builds and tests pass. The Linux build ran in a Docker container.
 
 ## Optional Phase 9 — Echo Save
 
@@ -131,9 +131,12 @@ Phases 1 through 7 are complete after verified Windows builds and automated test
 - [x] Implement 5 independent save slots (`saves/save_%02u.sav`, slots 1–5) with separate primary/backup/temp files.
 - [x] Add slot-selection interface in the Save/Load screen with N/P navigation and slot status display (Empty/Occupied/Recoverable/Corrupted).
 - [x] Implement slot deletion with confirmation (X to select, T to confirm, M to cancel) that removes all three slot files.
-- [x] Review Echo Save integration: shared across all slots, persists narrative flags across timelines, survives normal save deletion.
+- [x] Review Echo Save integration: shared across all slots, persists narrative memories across timelines, survives normal save deletion.
 - [x] Add comprehensive multi-slot tests covering: save/load all 5 slots, independent overwrite, empty/corrupted handling, backup recovery per slot, slot deletion (empty and occupied), deletion preserves other slots, Echo Save shared across slots, Echo Save survives normal save deletion, failed operations preserve state, slot info recoverable/corrupted, combat rejection.
 - [x] Update documentation: README.md (controls, save/load description), TASKS.md (this entry), docs/save-format.md (slot naming), docs/echo-save-format.md (if needed).
 - [x] Verify with `mingw32-make clean all test` and `git diff --check`.
+- [x] Verify cancellation, filesystem errors during deletion, and preservation of a valid backup when overwriting a corrupted primary.
+- [x] Configure both platform targets to run all 13 suites.
+- [x] Run the build and all tests on Linux.
 
-**Completion check:** All 12 test suites pass on Windows with MinGW-w64 GCC, C11 warnings enabled. Save slots are independent, Echo Save is shared, and the UI supports full slot management.
+**Completion check:** All 13 suites pass on Windows and Linux with C11 warnings enabled. The Linux terminal smoke test opened the save-slot menu and exited successfully.

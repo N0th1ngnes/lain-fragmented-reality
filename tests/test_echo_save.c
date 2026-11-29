@@ -66,6 +66,13 @@ int main(void)
     assert(memcmp(&persistent.narrative, &before, sizeof(before)) == 0);
     assert(!story_final_encounter_available(&persistent));
 
+    echo.memories = ECHO_MEMORY_ARCHIVE_SEARCH;
+    assert(echo_save_write(&echo, PRIMARY) == ECHO_RESULT_OK);
+    assert(echo_save_load(&loaded, PRIMARY) == ECHO_RESULT_OK);
+    assert(loaded.memories == echo.memories);
+    assert(echo_save_load(&loaded, BACKUP) == ECHO_RESULT_OK);
+    assert((loaded.memories & ECHO_MEMORY_PHANTOM_DEFEATED) != 0);
+
     cleanup();
     assert(echo_save_load(&loaded, PRIMARY) == ECHO_RESULT_MISSING);
 

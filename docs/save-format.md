@@ -15,8 +15,8 @@ All slots share the same file format and validation rules.
 ## Encoding
 
 Files use readable C-compatible text with one `KEY=VALUE` field per line.
-Numeric values are decimal integers or decimal unsigned integers. Lines,
-unknown keys, duplicate keys, missing keys, malformed lines, and integer
+Numeric values are decimal integers or decimal unsigned integers. Unknown keys,
+duplicate keys, missing keys, malformed lines, and integer
 values outside the destination range are rejected. The loader uses bounded
 input buffers and does not use `atoi()`.
 
@@ -71,12 +71,20 @@ Combat and UI state are never serialized.
 
 ## Safe replacement and recovery
 
-Saving writes and flushes a `.tmp` file, closes it, reads it back through
-the strict parser, and validates it. If the primary save exists, it is moved
-to `.bak` before the completed temporary file replaces the primary. If
-replacement fails, the previous save is moved back to the primary name.
-Temporary files are cleaned up after a failed write.
+Saving writes a `.tmp` file, closes it, and validates it through the strict
+parser. A valid primary is moved to `.bak` before the completed temporary
+file replaces it. If replacement fails, the game attempts to restore the
+previous primary from the backup. When the primary is missing or corrupted,
+saving preserves the existing backup.
 
-Loading validates the primary save first. If it is missing or invalid, the
-loader validates the backup with the same parser. An invalid backup is
-never applied.
+Loading validates the primary first. If it is missing or invalid, the loader
+validates the backup with the same parser. An invalid backup cannot be loaded.
+
+## Deleting a slot
+
+In the slot menu, press **X** to request deletion, **T** to confirm, or **M**
+to cancel. Deletion affects only that slot's primary, backup, and temporary
+files. The copy that loading would use is removed last. If a removal fails,
+the game reports a filesystem error and the slot remains loadable if it
+was loadable before, although temporary or redundant files may already
+have been removed. Echo Save and the other slots remain available.

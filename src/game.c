@@ -884,6 +884,7 @@ bool game_run(GameState *game)
     size_t dialogue_selection = 0;
     size_t quest_selection = 0;
     size_t save_slot_selection = 0;
+    GameMode save_menu_return = GAME_MODE_EXPLORATION;
     SaveSlotPrompt save_slot_prompt = SAVE_SLOT_PROMPT_NONE;
     DialogueId active_dialogue = DIALOGUE_NONE;
 
@@ -912,6 +913,10 @@ bool game_run(GameState *game)
                 }
                 inventory_selection = 0;
                 equipment_selection = EQUIPMENT_SLOT_BODY;
+            } else if (action == INPUT_ACTION_OPEN_SAVE_LOAD ||
+                       action == INPUT_ACTION_LOAD_GAME) {
+                save_menu_return = GAME_MODE_MAIN_MENU;
+                game->mode = GAME_MODE_SAVE_LOAD;
             } else if (action == INPUT_ACTION_EXIT) {
                 game->mode = GAME_MODE_EXIT;
             } else {
@@ -923,6 +928,9 @@ bool game_run(GameState *game)
             action = get_input();
             handle_exploration_action(game, action, &active_dialogue,
                                       &dialogue_selection, &quest_selection);
+            if (game->mode == GAME_MODE_SAVE_LOAD) {
+                save_menu_return = GAME_MODE_EXPLORATION;
+            }
             break;
         }
         case GAME_MODE_DIALOGUE: {
@@ -994,6 +1002,7 @@ bool game_run(GameState *game)
         case GAME_MODE_SAVE_LOAD: {
             SaveSlotInfo slots[SAVE_SLOT_COUNT];
             char path[128];
+            bool load_only = save_menu_return == GAME_MODE_MAIN_MENU;
 
             for (unsigned int i = 1; i <= SAVE_SLOT_COUNT; ++i) {
                 if (save_get_slot_info(i, &slots[i - 1]) !=
@@ -1003,7 +1012,7 @@ bool game_run(GameState *game)
                 }
             }
             ui_show_save_load_screen(slots, save_slot_selection,
-                                     save_slot_prompt);
+                                     save_slot_prompt, load_only);
             action = get_input();
             if (action == INPUT_ACTION_NEXT_SELECTION) {
                 save_slot_selection =
@@ -1014,7 +1023,8 @@ bool game_run(GameState *game)
                                           ? SAVE_SLOT_COUNT - 1
                                           : save_slot_selection - 1;
                 save_slot_prompt = SAVE_SLOT_PROMPT_NONE;
-            } else if (action == INPUT_ACTION_SAVE_GAME) {
+            } else if (!load_only && action == INPUT_ACTION_SAVE_GAME &&
+                       save_slot_prompt == SAVE_SLOT_PROMPT_NONE) {
                 if (!save_slot_path((unsigned int)save_slot_selection + 1,
                                     path, sizeof(path))) {
                     ui_show_save_result(SAVE_RESULT_INVALID_ARGUMENT);
@@ -1024,30 +1034,26 @@ bool game_run(GameState *game)
                 } else {
                     save_slot_prompt = SAVE_SLOT_PROMPT_OVERWRITE;
                 }
-            } else if (action == INPUT_ACTION_LOAD_GAME) {
+            } else if (action == INPUT_ACTION_LOAD_GAME &&
+                       save_slot_prompt == SAVE_SLOT_PROMPT_NONE) {
                 if (slots[save_slot_selection].status == SAVE_SLOT_EMPTY) {
                     ui_show_save_result(SAVE_RESULT_FILE_NOT_FOUND);
                 } else if (save_slot_path(
                                (unsigned int)save_slot_selection + 1,
                                path, sizeof(path))) {
                     SaveResult save_result = save_load(game, path);
-                    ui_show_save_result(save_result);
                     if (save_result == SAVE_RESULT_OK) {
-#ifndef GAME_TESTING
-                        EchoState echo_candidate = game->echo;
-                        EchoResult echo_result =
-                            echo_save_load(&echo_candidate, ECHO_FILE_PATH);
-                        if (echo_result == ECHO_RESULT_OK) {
-                            game->echo = echo_candidate;
-                            ui_show_echo_result(ECHO_RESULT_OK);
-                        } else if (echo_result != ECHO_RESULT_MISSING) {
-                            ui_show_echo_result(echo_result);
+                        ui_show_load_success();
+                        if (load_only) {
+                            game->mode = GAME_MODE_EXPLORATION;
                         }
-#endif
+                    } else {
+                        ui_show_save_result(save_result);
                     }
                 }
                 save_slot_prompt = SAVE_SLOT_PROMPT_NONE;
-            } else if (action == INPUT_ACTION_UNEQUIP_ITEM) {
+            } else if (!load_only && action == INPUT_ACTION_UNEQUIP_ITEM &&
+                       save_slot_prompt == SAVE_SLOT_PROMPT_NONE) {
                 if (slots[save_slot_selection].status == SAVE_SLOT_EMPTY) {
                     ui_show_save_result(SAVE_RESULT_FILE_NOT_FOUND);
                 } else {
@@ -1070,7 +1076,7 @@ bool game_run(GameState *game)
                 if (save_slot_prompt != SAVE_SLOT_PROMPT_NONE) {
                     save_slot_prompt = SAVE_SLOT_PROMPT_NONE;
                 } else {
-                    game->mode = GAME_MODE_EXPLORATION;
+                    game->mode = save_menu_return;
                 }
             } else if (action == INPUT_ACTION_EXIT) {
                 save_slot_prompt = SAVE_SLOT_PROMPT_NONE;

@@ -74,8 +74,8 @@ void ui_show_main_menu(void)
     puts("");
     puts("=== LAIN - FRAGMENTED REALITY ===");
     puts("1. Start new game");
+    puts("L. Load saved game");
     puts("Q. Exit");
-    puts("Press 1 to start or Q to exit.");
 }
 
 void ui_show_game_screen(const GameState *game)
@@ -113,7 +113,7 @@ void ui_show_game_screen(const GameState *game)
     puts("W/A/S/D: move");
     puts("E: interact");
     puts("I: inventory  O: equipment  J: quest log");
-    puts("Y: Save / Load (H: save, L: load)");
+    puts("Y: Save slots");
     puts("M: return to the main menu");
     puts("Q: exit");
 }
@@ -650,7 +650,7 @@ void ui_show_invalid_action(GameMode mode)
     puts("Invalid input.");
 
     if (mode == GAME_MODE_MAIN_MENU) {
-        puts("Choose 1 to start or Q to exit.");
+        puts("Choose 1 to start, L to load, or Q to exit.");
     } else if (mode == GAME_MODE_EXPLORATION) {
         puts("Use W/A/S/D to move, E to interact, I for inventory, "
              "O for equipment, J for quests, Y for Save / Load, "
@@ -692,7 +692,7 @@ static const char *save_slot_status_name(SaveSlotStatus status)
 }
 
 void ui_show_save_load_screen(const SaveSlotInfo slots[SAVE_SLOT_COUNT],
-                              size_t selection, SaveSlotPrompt prompt)
+                              size_t selection, SaveSlotPrompt prompt, bool load_only)
 {
     puts("");
     puts("=== SAVE SLOTS ===");
@@ -723,10 +723,26 @@ void ui_show_save_load_screen(const SaveSlotInfo slots[SAVE_SLOT_COUNT],
     } else if (prompt == SAVE_SLOT_PROMPT_DELETE) {
         puts("Delete this slot? T: confirm  M: cancel");
     } else {
-        puts("N/P: select  H: save/overwrite  L: load  X: delete");
-        puts("M: return to exploration  Q: exit");
-        puts("Overwrite and delete require confirmation with T; M cancels.");
+        SaveSlotStatus status = slots[selection].status;
+
+        printf("N/P: select");
+        if (!load_only) {
+            printf("  H: %s", status == SAVE_SLOT_EMPTY ? "save" : "overwrite");
+        }
+        if (status == SAVE_SLOT_OCCUPIED || status == SAVE_SLOT_RECOVERABLE) {
+            printf("  L: load");
+        }
+        if (!load_only && status != SAVE_SLOT_EMPTY) {
+            printf("  X: delete");
+        }
+        puts(load_only ? "\nM: return to main menu  Q: exit"
+                       : "\nM: return to exploration  Q: exit");
     }
+}
+
+void ui_show_load_success(void)
+{
+    puts("Game loaded.");
 }
 
 void ui_show_save_result(SaveResult result)
@@ -751,7 +767,7 @@ void ui_show_save_result(SaveResult result)
         puts("The save file could not be read.");
         break;
     case SAVE_RESULT_FILE_WRITE_ERROR:
-        puts("The save file could not be written or replaced.");
+        puts("The save file could not be written, replaced, or deleted.");
         break;
     case SAVE_RESULT_UNSUPPORTED_VERSION:
         puts("The save format version is not supported.");
